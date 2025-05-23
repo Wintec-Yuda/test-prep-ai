@@ -16,7 +16,7 @@ export default function PracticePage() {
       title: "Listening Comprehension - Long Conversations",
       description: "Latihan dialog panjang dengan beberapa pertanyaan terkait.",
       href: "/testprepai/practice/long-conversations",
-      isActive: false,
+      isActive: true,
     },
     {
       title: "Listening Comprehension - Talks",

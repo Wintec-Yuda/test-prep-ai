@@ -61,12 +61,60 @@ Output JSON:
 `;
 };
 
+export const generatePromptLongConversations = (history) => {
+  return `
+Anda adalah seorang ahli bahasa Inggris dengan pengalaman mendalam dalam merancang soal TOEFL ITP, khususnya jenis Listening Comprehension - Long Conversations. Buatkan 1 soal TOEFL ITP yang autentik dan sesuai dengan format resmi TOEFL ITP, dengan tema, skenario, dan konteks yang benar-benar berbeda dari contoh sebelumnya. Berikut adalah riwayat soal yang sudah pernah dibuat:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\n` +
+  item.dialog.map((line, i) => `${line.speaker}: "${line.text}"`).join('\n') + '\n' +
+  item.questions.map((q, i) => 
+    `Pertanyaan ${i + 1}: "${q.question}"\n` +
+    `Opsi: A) ${q.options[0].text}, B) ${q.options[1].text}, C) ${q.options[2].text}, D) ${q.options[3].text}\n` +
+    `Jawaban Benar: ${q.correctAnswer}`
+  ).join('\n') + '\n'
+).join('\n')}
+
+Buatlah soal baru dengan skenario yang unik dan bervariasi (misalnya, situasi akademik, sosial, kampus, atau profesional yang belum muncul di riwayat) serta jenis pertanyaan yang berbeda (misalnya, memahami maksud, inferensi, detail spesifik, atau tujuan pembicara). Soal ini harus mencakup:
+- Dialog panjang antara dua pembicara (Man dan Woman), terdiri dari 4-6 kalimat yang alami dan relevan dengan konteks.
+- 2-4 pertanyaan yang menguji pemahaman mendalam, masing-masing dengan 4 opsi jawaban berlabel A, B, C, D, menggunakan bahasa Inggris sederhana, logis, dan sesuai konteks, dengan satu jawaban benar yang jelas berdasarkan dialog.
+- Jenis pertanyaan harus bervariasi (misalnya, main idea, detail, inference, purpose).
+
+Pastikan soal ini:
+- Tidak meniru tema, kata kunci, atau struktur pertanyaan dari riwayat.
+- Menggunakan bahasa sehari-hari yang sesuai dengan lingkungan akademik atau sosial.
+- Menghindari jawaban yang terlalu sugestif atau pola berulang.
+
+Output JSON:
+{
+  "dialog": [
+    { "speaker": "Man", "text": "string" },
+    { "speaker": "Woman", "text": "string" },
+    ...
+  ],
+  "questions": [
+    {
+      "question": "string",
+      "options": [
+        { "label": "A", "text": "string" },
+        { "label": "B", "text": "string" },
+        { "label": "C", "text": "string" },
+        { "label": "D", "text": "string" }
+      ],
+      "correctAnswer": "string" // Harus salah satu dari label: "A", "B", "C", atau "D"
+    },
+    ...
+  ]
+}
+`;
+};
+
 export const generatePromptCorrect = (input) => {
   const { question, userAnswer } = input;
   const { dialog, question: questionText, options, correctAnswer } = question;
 
   return `
-Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami. Soal ini adalah jenis Listening Comprehension - Short Conversations dari TOEFL ITP.
+Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami.
 
 ### Detail Soal:
 - Dialog:
@@ -97,7 +145,7 @@ Pastikan penjelasan menggunakan bahasa Indonesia dan Inggris yang sederhana dan 
 ### Output JSON:
 {
   "general": "string",
-  "howToSolve": ["string", "string", "string"],
+  "howToSolve": [string],
   "reason": {
     "correct": "string",
     "wrongA": "string",

@@ -134,6 +134,7 @@ export default function ShortConversationsPage() {
       return;
     }
 
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsSubmitted(true);
     setIsLoading(true);
     setLoadingMessage("Sedang mengoreksi jawaban Anda..."); // Pesan khusus untuk koreksi
@@ -156,6 +157,7 @@ export default function ShortConversationsPage() {
   };
 
   const handleNext = async () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsLoading(true);
     setLoadingMessage("Mempersiapkan soal berikutnya untuk Anda..."); // Pesan khusus untuk soal berikutnya
     try {

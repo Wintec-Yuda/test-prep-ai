@@ -22,16 +22,26 @@ export const generate = async (prompt) => {
 
 export const generatePromptShortConversations = (history) => {
   return `
-Anda adalah seorang ahli bahasa Inggris yang berpengalaman dalam membuat soal TOEFL ITP. Buatkan 1 soal TOEFL ITP jenis Listening Comprehension - Short Conversations yang autentik dan sesuai dengan format resmi TOEFL ITP. Soalnya harus berbeda dari sebelumnya. Berikut adalah contoh dialog yang sudah pernah muncul:
+Anda adalah seorang ahli bahasa Inggris dengan pengalaman mendalam dalam merancang soal TOEFL ITP, khususnya jenis Listening Comprehension - Short Conversations. Buatkan 1 soal TOEFL ITP yang autentik dan sesuai dengan format resmi TOEFL ITP, dengan tema, skenario, dan konteks yang benar-benar berbeda dari contoh sebelumnya. Berikut adalah riwayat soal yang sudah pernah dibuat:
 
 ${history.map((item, index) => 
   `Contoh ${index + 1}:\n` +
   `Man: "${item.dialog[0].text}"\n` +
   `Woman: "${item.dialog[1].text}"\n` +
-  `Pertanyaan: "${item.question}"\n`
+  `Pertanyaan: "${item.question}"\n` +
+  `Opsi: A) ${item.options[0].text}, B) ${item.options[1].text}, C) ${item.options[2].text}, D) ${item.options[3].text}\n` +
+  `Jawaban Benar: ${item.correctAnswer}\n`
 ).join('\n')}
 
-Buatlah soal baru dengan tema, skenario, atau konteks yang benar-benar berbeda dari contoh di atas. Soal ini harus mencakup dialog singkat antara dua pembicara (Man dan Woman) dengan masing-masing satu kalimat, diikuti oleh satu pertanyaan dan empat opsi jawaban berlabel A, B, C, D. Pastikan dialog, pertanyaan, dan opsi jawaban menggunakan bahasa Inggris yang alami, sederhana, dan sesuai dengan konteks sehari-hari di lingkungan akademik atau sosial, serta menguji kemampuan pemahaman maksud atau informasi spesifik. Jawaban yang benar harus jelas dan logis berdasarkan dialog.
+Buatlah soal baru dengan skenario yang unik dan bervariasi (misalnya, situasi akademik, sosial, kampus, atau profesional yang belum muncul di riwayat) serta jenis pertanyaan yang berbeda (misalnya, memahami maksud, inferensi, detail spesifik, atau tujuan pembicara). Soal ini harus mencakup:
+- Dialog singkat antara dua pembicara (Man dan Woman), masing-masing dengan satu kalimat yang alami dan relevan dengan konteks.
+- Satu pertanyaan yang menguji pemahaman mendalam dan tidak boleh mengulang pola atau frasa dari riwayat.
+- Empat opsi jawaban berlabel A, B, C, D, yang menggunakan bahasa Inggris sederhana, logis, dan sesuai konteks, dengan satu jawaban benar yang jelas berdasarkan dialog.
+
+Pastikan soal ini:
+- Tidak meniru tema, kata kunci, atau struktur pertanyaan dari riwayat.
+- Menggunakan bahasa sehari-hari yang sesuai dengan lingkungan akademik atau sosial.
+- Menghindari jawaban yang terlalu sugestif atau pola berulang.
 
 Output JSON:
 {

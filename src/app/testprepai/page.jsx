@@ -53,7 +53,7 @@ export default function DashboardPage() {
           transition={{ delay: 0.3, duration: 0.5 }}
           className="text-lg text-gray-600 mb-12 text-center"
         >
-          Mulai belajar TOEFL ITP Anda dengan memilih fitur di bawah ini. Hanya Rp2.000/hari, didukung AI canggih!
+          Mulai belajar TOEFL ITP Anda dengan memilih fitur di bawah ini. didukung AI canggih!
         </motion.p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature, index) => (

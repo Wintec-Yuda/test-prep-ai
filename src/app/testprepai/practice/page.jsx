@@ -58,13 +58,13 @@ export default function PracticePage() {
       title: "Reading Comprehension - Inference",
       description: "Buat kesimpulan berdasarkan informasi tersirat.",
       href: "/testprepai/practice/inference",
-      isActive: false,
+      isActive: true,
     },
     {
       title: "Reading Comprehension - Reference",
       description: "Identifikasi apa yang dirujuk oleh kata ganti dalam teks.",
       href: "/testprepai/practice/reference",
-      isActive: false,
+      isActive: true,
     },
   ];
 

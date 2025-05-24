@@ -647,7 +647,6 @@ Gunakan bahasa sederhana dalam bahasa Indonesia dan Inggris sesuai level TOEFL.
 `;
 };
 
-
 export const generatePromptReadingComprehensionVocabulary = (history) => {
   return `
 Anda adalah ahli bahasa Inggris dan pembuat soal TOEFL ITP untuk Reading Comprehension, dengan fokus pada pengujian Vocabulary in Context. Buat 1 set soal autentik sesuai format TOEFL ITP, terdiri dari teks pendek (100-200 kata) bertema akademik atau semi-formal (misalnya sains, sejarah, teknologi, budaya, lingkungan, atau pendidikan) dan 2-5 soal yang masing-masing menguji arti kata atau frasa berdasarkan konteks dalam teks. Pastikan teks dan soal unik, tidak mirip dengan riwayat berikut:
@@ -711,6 +710,175 @@ Anda adalah pelatih TOEFL ITP berpengalaman. Berdasarkan soal Reading Comprehens
 Berikan analisis dalam format JSON:
 - "general": Penjelasan singkat tentang pentingnya memahami arti kata berdasarkan konteks dalam teks (1-2 kalimat).
 - "howToSolve": 3 langkah praktis untuk menentukan arti kata dalam konteks (masing-masing 1 kalimat).
+- "reason":
+  - "correct": Alasan mengapa jawaban benar tepat, dengan referensi konteks teks (1-2 kalimat + 1 contoh/kutipan).
+  - "wrongA/B/C/D": Alasan mengapa setiap opsi salah (1 kalimat per opsi, kosongkan jika opsi benar).
+
+Gunakan bahasa sederhana dalam bahasa Indonesia dan Inggris sesuai level TOEFL.
+
+**Output JSON**:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+export const generatePromptReadingComprehensionInference = (history) => {
+  return `
+Anda adalah ahli bahasa Inggris dan pembuat soal TOEFL ITP untuk Reading Comprehension, dengan fokus pada pengujian Inference (kesimpulan berdasarkan informasi tersirat). Buat 1 set soal autentik sesuai format TOEFL ITP, terdiri dari teks pendek (100-200 kata) bertema akademik atau semi-formal (misalnya sains, sejarah, teknologi, budaya, lingkungan, atau pendidikan) dan 1-2 soal yang masing-masing menguji kesimpulan logis berdasarkan informasi tersirat. Pastikan teks dan soal unik, tidak mirip dengan riwayat berikut:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\nTeks: "${item.text}"\nSoal: ${item.questions.map((q, i) => `\n${i + 1}. ${q.question}\nOpsi: A) ${q.options[0].text}, B) ${q.options[1].text}, C) ${q.options[2].text}, D) ${q.options[3].text}\nJawaban Benar: ${q.correctAnswer}`).join('')}\n`
+).join('\n')}
+
+**Persyaratan**:
+- **Teks**: Mengandung informasi yang memungkinkan kesimpulan logis (tidak disebutkan secara eksplisit), ditulis dalam bahasa formal/semi-formal sesuai level TOEFL ITP.
+- **Soal (1-2)**: Setiap soal berfokus pada kesimpulan tersirat, dengan formulasi seperti:
+  - "It can be inferred from the passage that..."
+  - "The passage implies that..."
+  - "What does the passage suggest about...?"
+  - "Which of the following can be concluded from the passage?"
+- Pilih formulasi secara acak untuk variasi, tetapi pastikan soal menguji kemampuan analisis berdasarkan petunjuk dalam teks.
+- **Opsi**: 4 opsi jawaban (A, B, C, D) per soal:
+  - 1 opsi benar yang merupakan kesimpulan logis berdasarkan teks.
+  - 3 opsi salah yang relevan tetapi tidak tepat (misalnya terlalu jauh, kontradiktif, atau berdasarkan informasi eksplisit).
+- Hindari duplikasi tema, pola berulang, atau jawaban yang terlalu sugestif.
+- Gunakan bahasa yang jelas, sesuai untuk pelajar TOEFL.
+
+**Output JSON**:
+{
+  "questions": [
+    {
+      "text": "string", // Teks yang sama untuk semua soal
+      "question": "string", // Pertanyaan tentang kesimpulan
+      "options": [
+        { "label": "A", "text": "string" },
+        { "label": "B", "text": "string" },
+        { "label": "C", "text": "string" },
+        { "label": "D", "text": "string" }
+      ],
+      "correctAnswer": "string" // "A", "B", "C", atau "D"
+    },
+    // 0-1 soal lainnya dengan struktur serupa
+  ]
+}
+`;
+};
+
+export const generatePromptCorrectReadingComprehensionInference = (input) => {
+  const { question, userAnswer } = input;
+  const { text, question: questionText, options, correctAnswer } = question;
+
+  return `
+Anda adalah pelatih TOEFL ITP berpengalaman. Berdasarkan soal Reading Comprehension - Inference berikut, analisis jawaban pengguna dan berikan penjelasan koreksi yang jelas.
+
+**Detail Soal**:
+- Teks: "${text}"
+- Pertanyaan: "${questionText}"
+- Opsi:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+**Tugas**:
+Berikan analisis dalam format JSON:
+- "general": Penjelasan singkat tentang pentingnya membuat kesimpulan berdasarkan informasi tersirat (1-2 kalimat).
+- "howToSolve": 3 langkah praktis untuk menarik kesimpulan dari teks (masing-masing 1 kalimat).
+- "reason":
+  - "correct": Alasan mengapa jawaban benar tepat, dengan referensi petunjuk dalam teks (1-2 kalimat + 1 contoh/kutipan).
+  - "wrongA/B/C/D": Alasan mengapa setiap opsi salah (1 kalimat per opsi, kosongkan jika opsi benar).
+
+Gunakan bahasa sederhana dalam bahasa Indonesia dan Inggris sesuai level TOEFL.
+
+**Output JSON**:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+export const generatePromptReadingComprehensionReference = (history) => {
+  return `
+Anda adalah ahli bahasa Inggris dan pembuat soal TOEFL ITP untuk Reading Comprehension, dengan fokus pada pengujian Reference (identifikasi referen kata ganti atau frasa dalam teks). Buat 1 set soal autentik sesuai format TOEFL ITP, terdiri dari teks pendek (100-200 kata) bertema akademik atau semi-formal (misalnya sains, sejarah, teknologi, budaya, lingkungan, atau pendidikan) dan 1-2 soal yang masing-masing menguji referen kata ganti (misalnya "it," "they," "this") atau frasa tertentu. Pastikan teks dan soal unik, tidak mirip dengan riwayat berikut:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\nTeks: "${item.text}"\nSoal: ${item.questions.map((q, i) => `\n${i + 1}. ${q.question}\nOpsi: A) ${q.options[0].text}, B) ${q.options[1].text}, C) ${q.options[2].text}, D) ${q.options[3].text}\nJawaban Benar: ${q.correctAnswer}`).join('')}\n`
+).join('\n')}
+
+**Persyaratan**:
+- **Teks**: Mengandung 1-2 kata ganti atau frasa yang jelas merujuk ke noun sebelumnya, ditulis dalam bahasa formal/semi-formal sesuai level TOEFL ITP.
+- **Soal (1-2)**: Setiap soal berfokus pada identifikasi referen, dengan formulasi seperti:
+  - "The word 'X' in the passage refers to..."
+  - "In the passage, the pronoun 'Y' refers to..."
+  - "What does the word 'Z' in the passage refer to?"
+- Pilih formulasi secara acak untuk variasi, tetapi pastikan soal menguji hubungan antar kalimat berdasarkan konteks.
+- **Opsi**: 4 opsi jawaban (A, B, C, D) per soal:
+  - 1 opsi benar yang sesuai dengan referen dalam konteks.
+  - 3 opsi salah yang relevan tetapi tidak tepat (misalnya noun lain dalam teks atau di luar konteks).
+- Hindari duplikasi tema, pola berulang, atau jawaban yang terlalu sugestif.
+- Gunakan bahasa yang jelas, sesuai untuk pelajar TOEFL.
+
+**Output JSON**:
+{
+  "questions": [
+    {
+      "text": "string", // Teks yang sama untuk semua soal
+      "question": "string", // Pertanyaan tentang referen
+      "options": [
+        { "label": "A", "text": "string" },
+        { "label": "B", "text": "string" },
+        { "label": "C", "text": "string" },
+        { "label": "D", "text": "string" }
+      ],
+      "correctAnswer": "string" // "A", "B", "C", atau "D"
+    },
+    // 0-1 soal lainnya dengan struktur serupa
+  ]
+}
+`;
+};
+
+export const generatePromptCorrectReadingComprehensionReference = (input) => {
+  const { question, userAnswer } = input;
+  const { text, question: questionText, options, correctAnswer } = question;
+
+  return `
+Anda adalah pelatih TOEFL ITP berpengalaman. Berdasarkan soal Reading Comprehension - Reference berikut, analisis jawaban pengguna dan berikan penjelasan koreksi yang jelas.
+
+**Detail Soal**:
+- Teks: "${text}"
+- Pertanyaan: "${questionText}"
+- Opsi:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+**Tugas**:
+Berikan analisis dalam format JSON:
+- "general": Penjelasan singkat tentang pentingnya mengidentifikasi referen kata ganti dalam teks (1-2 kalimat).
+- "howToSolve": 3 langkah praktis untuk menentukan referen kata ganti (masing-masing 1 kalimat).
 - "reason":
   - "correct": Alasan mengapa jawaban benar tepat, dengan referensi konteks teks (1-2 kalimat + 1 contoh/kutipan).
   - "wrongA/B/C/D": Alasan mengapa setiap opsi salah (1 kalimat per opsi, kosongkan jika opsi benar).

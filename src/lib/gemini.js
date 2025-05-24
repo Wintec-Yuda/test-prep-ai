@@ -61,6 +61,54 @@ Output JSON:
 `;
 };
 
+export const generatePromptCorrectShortConversations = (input) => {
+  const { question, userAnswer } = input;
+  const { dialog, question: questionText, options, correctAnswer } = question;
+
+  return `
+Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami. Soal ini adalah jenis Listening Comprehension - Short Conversations dari TOEFL ITP.
+
+### Detail Soal:
+- Dialog:
+  - Man: "${dialog[0].text}"
+  - Woman: "${dialog[1].text}"
+- Pertanyaan: "${questionText}"
+- Opsi Jawaban:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+### Tugas Anda:
+Analisis apakah jawaban pengguna benar atau salah berdasarkan jawaban yang benar. Kemudian, buat penjelasan dalam format JSON yang mencakup:
+- "general": Penjelasan umum tentang soal atau konteks (1-2 kalimat).
+- "howToSolve": Array berisi langkah praktis untuk mengerjakan soal serupa (setiap langkah 1 kalimat).
+- "reason": Objek yang berisi:
+  - "correct": Alasan mengapa jawaban benar dipilih (1-2 kalimat, terlepas apakah pengguna memilih benar atau salah).
+  - "wrongA": Alasan mengapa opsi A salah (1 kalimat, kosongkan jika A benar atau jika pengguna memilih A dengan benar).
+  - "wrongB": Alasan mengapa opsi B salah (1 kalimat, kosongkan jika B benar atau jika pengguna memilih B dengan benar).
+  - "wrongC": Alasan mengapa opsi C salah (1 kalimat, kosongkan jika C benar atau jika pengguna memilih C dengan benar).
+  - "wrongD": Alasan mengapa opsi D salah (1 kalimat, kosongkan jika D benar atau jika pengguna memilih D dengan benar).
+
+Pastikan penjelasan menggunakan bahasa Indonesia dan Inggris yang sederhana dan sesuai untuk pelajar TOEFL.
+
+### Output JSON:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
 export const generatePromptLongConversations = (history) => {
   return `
 Anda adalah seorang ahli bahasa Inggris dengan pengalaman mendalam dalam merancang soal TOEFL ITP, khususnya jenis Listening Comprehension - Long Conversations. Buatkan 1 soal TOEFL ITP yang autentik dan sesuai dengan format resmi TOEFL ITP, dengan tema, skenario, dan konteks yang benar-benar berbeda dari contoh sebelumnya. Berikut adalah riwayat soal yang sudah pernah dibuat:
@@ -109,17 +157,16 @@ Output JSON:
 `;
 };
 
-export const generatePromptCorrect = (input) => {
+export const generatePromptCorrectLongConversations = (input) => {
   const { question, userAnswer } = input;
   const { dialog, question: questionText, options, correctAnswer } = question;
 
   return `
-Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami.
+Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami. Soal ini adalah jenis Listening Comprehension - Long Conversations dari TOEFL ITP.
 
 ### Detail Soal:
 - Dialog:
-  - Man: "${dialog[0].text}"
-  - Woman: "${dialog[1].text}"
+${dialog.map(line => `  - ${line.speaker}: "${line.text}"`).join('\n')}
 - Pertanyaan: "${questionText}"
 - Opsi Jawaban:
   - A: "${options[0].text}"
@@ -145,7 +192,535 @@ Pastikan penjelasan menggunakan bahasa Indonesia dan Inggris yang sederhana dan 
 ### Output JSON:
 {
   "general": "string",
-  "howToSolve": [string],
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+export const generatePromptTalks = (history) => {
+  return `
+Anda adalah seorang ahli bahasa Inggris dengan pengalaman mendalam dalam merancang soal TOEFL ITP, khususnya jenis Listening Comprehension - Talks. Buatkan 1 soal TOEFL ITP yang autentik dan sesuai dengan format resmi TOEFL ITP, dengan tema, skenario, dan konteks yang benar-benar berbeda dari contoh sebelumnya. Berikut adalah riwayat soal yang sudah pernah dibuat:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\n` +
+  item.monologue.map((line, i) => `Kalimat ${i + 1}: "${line.text}"`).join('\n') + '\n' +
+  item.questions.map((q, i) => 
+    `Pertanyaan ${i + 1}: "${q.question}"\n` +
+    `Opsi: A) ${q.options[0].text}, B) ${q.options[1].text}, C) ${q.options[2].text}, D) ${q.options[3].text}\n` +
+    `Jawaban Benar: ${q.correctAnswer}`
+  ).join('\n') + '\n'
+).join('\n')}
+
+Buatlah soal baru dengan skenario yang unik dan bervariasi (misalnya, kuliah singkat tentang topik akademik seperti sains, sejarah, atau seni, atau pengumuman kampus seperti perubahan jadwal atau acara universitas) serta jenis pertanyaan yang berbeda (misalnya, main idea, detail, inference, atau purpose). Soal ini harus mencakup:
+- Monolog oleh satu pembicara, terdiri dari 4-8 kalimat yang alami dan relevan dengan konteks akademik atau formal.
+- 2-4 pertanyaan yang menguji pemahaman mendalam, masing-masing dengan 4 opsi jawaban berlabel A, B, C, D, menggunakan bahasa Inggris sederhana, logis, dan sesuai konteks, dengan satu jawaban benar yang jelas berdasarkan monolog.
+- Jenis pertanyaan harus bervariasi (misalnya, main idea, detail, inference, purpose).
+
+Pastikan soal ini:
+- Tidak meniru tema, kata kunci, atau struktur pertanyaan dari riwayat.
+- Menggunakan bahasa formal namun jelas, sesuai dengan lingkungan akademik atau pengumuman resmi.
+- Menghindari jawaban yang terlalu sugestif atau pola berulang.
+
+Output JSON:
+{
+  "monologue": [
+    { "text": "string" },
+    { "text": "string" },
+    ...
+  ],
+  "questions": [
+    {
+      "question": "string",
+      "options": [
+        { "label": "A", "text": "string" },
+        { "label": "B", "text": "string" },
+        { "label": "C", "text": "string" },
+        { "label": "D", "text": "string" }
+      ],
+      "correctAnswer": "string" // Harus salah satu dari label: "A", "B", "C", atau "D"
+    },
+    ...
+  ]
+}
+`;
+};
+
+export const generatePromptSentenceCompletion = (history) => {
+  return `
+Anda adalah seorang ahli bahasa Inggris dengan pengalaman mendalam dalam merancang soal TOEFL ITP, khususnya jenis Structure and Written Expression - Sentence Completion. Buatkan 1 soal TOEFL ITP yang autentik dan sesuai dengan format resmi TOEFL ITP, dengan tema, konteks, dan fokus tata bahasa yang berbeda dari contoh sebelumnya. Berikut adalah riwayat soal yang sudah pernah dibuat:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\n` +
+  `Kalimat: "${item.sentence}"\n` +
+  `Opsi: A) ${item.options[0].text}, B) ${item.options[1].text}, C) ${item.options[2].text}, D) ${item.options[3].text}\n` +
+  `Jawaban Benar: ${item.correctAnswer}\n`
+).join('\n')}
+
+Buatlah soal baru dengan kalimat yang unik dan bervariasi (misalnya, tema akademik seperti sains, sejarah, atau situasi sehari-hari seperti perjalanan, teknologi) serta fokus tata bahasa yang acak (misalnya, verb forms, pronouns, prepositions, conjunctions, articles, word order, dll.). Soal ini harus mencakup:
+- Kalimat dengan satu bagian kosong (ditandai dengan "______") yang membutuhkan jawaban untuk melengkapi secara tata bahasa dan makna yang benar.
+- 4 opsi jawaban berlabel A, B, C, D, menggunakan bahasa Inggris sederhana, logis, dan sesuai konteks, dengan satu jawaban benar yang jelas berdasarkan kalimat.
+- Kalimat dan opsi harus relevan dengan konteks TOEFL (formal atau semi-formal, sering akademik).
+
+Pastikan soal ini:
+- Tidak meniru tema, kata kunci, atau struktur kalimat dari riwayat.
+- Menggunakan bahasa yang jelas dan sesuai untuk pelajar TOEFL.
+- Menghindari jawaban yang terlalu sugestif atau pola berulang.
+- Fokus tata bahasa bervariasi secara acak untuk setiap soal.
+
+Output JSON:
+{
+  "sentence": "string", // Kalimat dengan "______" sebagai placeholder
+  "options": [
+    { "label": "A", "text": "string" },
+    { "label": "B", "text": "string" },
+    { "label": "C", "text": "string" },
+    { "label": "D", "text": "string" }
+  ],
+  "correctAnswer": "string" // Harus salah satu dari label: "A", "B", "C", atau "D"
+}
+`;
+};
+
+export const generatePromptCorrectSentenceCompletion = (input) => {
+  const { question, userAnswer } = input;
+  const { sentence, options, correctAnswer } = question;
+
+  return `
+Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami. Soal ini adalah jenis Structure and Written Expression - Sentence Completion dari TOEFL ITP.
+
+### Detail Soal:
+- Kalimat: "${sentence}"
+- Opsi Jawaban:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+### Tugas Anda:
+Analisis apakah jawaban pengguna benar atau salah berdasarkan jawaban yang benar. Kemudian, buat penjelasan dalam format JSON yang mencakup:
+- "general": Penjelasan umum tentang soal atau fokus tata bahasa yang diuji (1-2 kalimat).
+- "howToSolve": Array berisi langkah praktis untuk mengerjakan soal serupa (3 langkah, masing-masing 1 kalimat).
+- "reason": Objek yang berisi:
+  - "correct": Alasan mengapa jawaban benar dipilih, termasuk contoh serupa untuk memperjelas aturan tata bahasa (1-2 kalimat + 1 kalimat contoh).
+  - "wrongA": Alasan mengapa opsi A salah (1 kalimat, kosongkan jika A benar).
+  - "wrongB": Alasan mengapa opsi B salah (1 kalimat, kosongkan jika B benar).
+  - "wrongC": Alasan mengapa opsi C salah (1 kalimat, kosongkan jika C benar).
+  - "wrongD": Alasan mengapa opsi D salah (1 kalimat, kosongkan jika D benar).
+
+Pastikan penjelasan menggunakan bahasa Indonesia dan Inggris yang sederhana dan sesuai untuk pelajar TOEFL.
+
+### Output JSON:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+export const generatePromptCorrectTalks = (input) => {
+  const { question, userAnswer } = input;
+  const { monologue, question: questionText, options, correctAnswer } = question;
+
+  return `
+Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami. Soal ini adalah jenis Listening Comprehension - Talks dari TOEFL ITP.
+
+### Detail Soal:
+- Monolog:
+${monologue.map((line, i) => `  - Kalimat ${i + 1}: "${line.text}"`).join('\n')}
+- Pertanyaan: "${questionText}"
+- Opsi Jawaban:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+### Tugas Anda:
+Analisis apakah jawaban pengguna benar atau salah berdasarkan jawaban yang benar. Kemudian, buat penjelasan dalam format JSON yang mencakup:
+- "general": Penjelasan umum tentang soal atau konteks (1-2 kalimat).
+- "howToSolve": Array berisi langkah praktis untuk mengerjakan soal serupa (setiap langkah 1 kalimat).
+- "reason": Objek yang berisi:
+  - "correct": Alasan mengapa jawaban benar dipilih (1-2 kalimat, terlepas apakah pengguna memilih benar atau salah).
+  - "wrongA": Alasan mengapa opsi A salah (1 kalimat, kosongkan jika A benar atau jika pengguna memilih A dengan benar).
+  - "wrongB": Alasan mengapa opsi B salah (1 kalimat, kosongkan jika B benar atau jika pengguna memilih B dengan benar).
+  - "wrongC": Alasan mengapa opsi C salah (1 kalimat, kosongkan jika C benar atau jika pengguna memilih C dengan benar).
+  - "wrongD": Alasan mengapa opsi D salah (1 kalimat, kosongkan jika D benar atau jika pengguna memilih D dengan benar).
+
+Pastikan penjelasan menggunakan bahasa Indonesia dan Inggris yang sederhana dan sesuai untuk pelajar TOEFL.
+
+### Output JSON:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+export const generatePromptErrorIdentification = (history) => {
+  return `
+Anda adalah seorang ahli bahasa Inggris dengan pengalaman mendalam dalam merancang soal TOEFL ITP, khususnya jenis Structure and Written Expression - Error Identification. Buatkan 1 soal TOEFL ITP yang autentik dan sesuai dengan format resmi TOEFL ITP, dengan tema, konteks, dan fokus tata bahasa yang berbeda dari contoh sebelumnya. Berikut adalah riwayat soal yang sudah pernah dibuat:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\n` +
+  `Kalimat: "${item.sentence}"\n` +
+  `Bagian yang Digarisbawahi: A) ${item.underlinedParts[0].text} (posisi ${item.underlinedParts[0].position}), B) ${item.underlinedParts[1].text} (posisi ${item.underlinedParts[1].position}), C) ${item.underlinedParts[2].text} (posisi ${item.underlinedParts[2].position}), D) ${item.underlinedParts[3].text} (posisi ${item.underlinedParts[3].position})\n` +
+  `Jawaban Benar: ${item.correctAnswer}\n`
+).join('\n')}
+
+Buatlah soal baru dengan kalimat yang unik dan bervariasi (misalnya, tema akademik seperti sains, sejarah, atau situasi sehari-hari seperti perjalanan, teknologi) serta fokus tata bahasa yang acak (misalnya, verb forms, pronouns, prepositions, conjunctions, articles, word order, dll.). Soal ini harus mencakup:
+- Kalimat tanpa penanda (misalnya, tanpa {A}, {B}, {C}, {D}), dengan empat bagian yang digarisbawahi, masing-masing diberi label A, B, C, D, di mana hanya satu bagian mengandung kesalahan tata bahasa.
+- Bagian yang digarisbawahi adalah frasa lengkap seperti yang ditampilkan dalam soal TOEFL ITP (misalnya, kata kerja dengan adverb, frasa preposisi, subjek dengan kata kerja, atau frasa lainnya), didefinisikan dalam array underlinedParts.
+- Array underlinedParts berisi label (A, B, C, D), teks (frasa lengkap dari bagian yang digarisbawahi dalam kalimat), dan posisi (indeks kata pertama dalam frasa, berbasis 1, di mana kata pertama dalam kalimat adalah 1).
+- Teks dalam underlinedParts.text harus sesuai persis dengan frasa lengkap dalam kalimat, termasuk kapitalisasi, spasi, tanda baca, dan semua kata yang digarisbawahi dalam soal.
+- Opsi jawaban adalah A, B, C, D, sesuai dengan bagian yang digarisbawahi, dengan satu opsi sebagai jawaban benar (bagian yang mengandung kesalahan tata bahasa).
+- Kalimat dan bagian yang digarisbawahi harus relevan dengan konteks TOEFL (formal atau semi-formal, sering akademik).
+- Urutan bagian tetap A, B, C, D sesuai posisi di kalimat, tanpa pengacakan.
+- Pastikan hanya satu bagian yang mengandung kesalahan tata bahasa, dan kesalahan tersebut jelas serta sesuai dengan tingkat kesulitan TOEFL ITP.
+
+Pastikan soal ini:
+- Tidak meniru tema, kata kunci, atau struktur kalimat dari riwayat.
+- Menggunakan bahasa yang jelas dan sesuai untuk pelajar TOEFL.
+- Menghindari kesalahan yang terlalu rumit atau ambigu.
+- Fokus tata bahasa bervariasi secara acak untuk setiap soal.
+
+Contoh output JSON berdasarkan soal TOEFL:
+{
+  "sentence": "Recent advancements in artificial intelligence has significantly improved the efficiency of data analysis, enabling researchers to process large datasets with unprecedented speed.",
+  "underlinedParts": [
+    { "label": "A", "text": "in artificial intelligence", "position": 2 },
+    { "label": "B", "text": "has significantly improved", "position": 5 },
+    { "label": "C", "text": "to process large datasets", "position": 14 },
+    { "label": "D", "text": "with unprecedented speed", "position": 17 }
+  ],
+  "correctAnswer": "B" // Karena 'has significantly improved' salah; 'has' harusnya 'have' untuk subjek jamak 'advancements'
+}
+
+Output JSON:
+{
+  "sentence": "string", // Kalimat tanpa penanda
+  "underlinedParts": [
+    { "label": "A", "text": "string", "position": number },
+    { "label": "B", "text": "string", "position": number },
+    { "label": "C", "text": "string", "position": number },
+    { "label": "D", "text": "string", "position": number }
+  ],
+  "correctAnswer": "string" // Label dari bagian yang mengandung kesalahan: "A", "B", "C", atau "D"
+}
+`;
+};
+
+export const generatePromptCorrectErrorIdentification = (input) => {
+  const { question, userAnswer } = input;
+  const { sentence, underlinedParts, correctAnswer } = question;
+
+  return `
+Anda adalah seorang ahli bahasa Inggris dan pelatih TOEFL ITP yang berpengalaman. Berdasarkan soal berikut dan jawaban yang dipilih pengguna, berikan analisis koreksi yang mendetail dan mudah dipahami. Soal ini adalah jenis Structure and Written Expression - Error Identification dari TOEFL ITP.
+
+### Detail Soal:
+- Kalimat: "${sentence}"
+- Bagian yang Digarisbawahi:
+  - A: "${underlinedParts[0].text}" (posisi ${underlinedParts[0].position})
+  - B: "${underlinedParts[1].text}" (posisi ${underlinedParts[1].position})
+  - C: "${underlinedParts[2].text}" (posisi ${underlinedParts[2].position})
+  - D: "${underlinedParts[3].text}" (posisi ${underlinedParts[3].position})
+- Jawaban Benar: "${correctAnswer}" (bagian yang mengandung kesalahan)
+- Jawaban Pengguna: "${userAnswer}"
+
+### Tugas Anda:
+Analisis apakah jawaban pengguna benar atau salah berdasarkan jawaban yang benar. Kemudian, buat penjelasan dalam format JSON yang mencakup:
+- "general": Penjelasan umum tentang soal atau fokus tata bahasa yang diuji (1-2 kalimat).
+- "howToSolve": Array berisi langkah praktis untuk mengerjakan soal serupa (3 langkah, masing-masing 1 kalimat).
+- "reason": Objek yang berisi:
+  - "correct": Alasan mengapa opsi yang dipilih sebagai jawaban benar mengandung kesalahan, termasuk contoh kalimat benar untuk memperjelas (1-2 kalimat + 1 kalimat contoh).
+  - "wrongA": Alasan mengapa opsi A benar/tidak mengandung kesalahan (1 kalimat, kosongkan jika A adalah jawaban benar).
+  - "wrongB": Alasan mengapa opsi B benar/tidak mengandung kesalahan (1 kalimat, kosongkan jika B adalah jawaban benar).
+  - "wrongC": Alasan mengapa opsi C benar/tidak mengandung kesalahan (1 kalimat, kosongkan jika C adalah jawaban benar).
+  - "wrongD": Alasan mengapa opsi D benar/tidak mengandung kesalahan (1 kalimat, kosongkan jika D adalah jawaban benar).
+
+Pastikan penjelasan menggunakan bahasa Indonesia dan Inggris yang sederhana dan sesuai untuk pelajar TOEFL.
+
+### Output JSON:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+
+export const generatePromptMainIdea = (history) => {
+  return `
+Anda adalah ahli bahasa Inggris dan pembuat soal TOEFL ITP untuk Reading Comprehension, dengan fokus pada pengujian pemahaman ide utama atau tujuan teks. Buat 1 soal autentik sesuai format TOEFL ITP dengan teks pendek (100-200 kata) bertema akademik atau semi-formal (misalnya sains, sejarah, teknologi, budaya, lingkungan, atau pendidikan). Pastikan teks unik dan tidak mirip dengan riwayat berikut:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\nTeks: "${item.text}"\nPertanyaan: "${item.question}"\nOpsi: A) ${item.options[0].text}, B) ${item.options[1].text}, C) ${item.options[2].text}, D) ${item.options[3].text}\nJawaban Benar: ${item.correctAnswer}\n`
+).join('\n')}
+
+**Persyaratan Soal**:
+- Teks memiliki ide utama atau tujuan yang jelas, ditulis dalam bahasa formal/semi-formal sesuai level TOEFL ITP.
+- Pertanyaan berfokus pada pemahaman ide utama, tujuan, atau fokus utama teks, dengan formulasi yang bervariasi, seperti:
+  - "What is the main idea of the passage?"
+  - "What is the passage primarily about?"
+  - "What does the passage mainly discuss?"
+  - "The primary purpose of the passage is to..."
+  - "The passage is primarily concerned with..."
+  - "What is the primary focus of the passage?"
+  - Atau variasi lain yang relevan dengan pengujian ide utama/tujuan teks.
+- Pilih salah satu formulasi secara acak untuk variasi, tetapi pastikan pertanyaan tetap menguji pemahaman inti teks.
+- Sertakan 4 opsi jawaban (A, B, C, D):
+  - 1 opsi benar yang secara tepat merangkum ide utama atau tujuan teks.
+  - 3 opsi salah yang relevan dengan teks tetapi tidak tepat (misalnya terlalu spesifik, fokus pada detail sekunder, atau salah konteks).
+- Hindari duplikasi tema, pola berulang, atau jawaban yang terlalu sugestif.
+- Gunakan bahasa yang jelas, sesuai untuk pelajar TOEFL, dan relevan dengan konteks akademik/semi-formal.
+
+**Output JSON**:
+{
+  "text": "string", // Teks pendek 100-200 kata
+  "question": "string", // Pertanyaan yang berfokus pada ide utama/tujuan teks
+  "options": [
+    { "label": "A", "text": "string" },
+    { "label": "B", "text": "string" },
+    { "label": "C", "text": "string" },
+    { "label": "D", "text": "string" }
+  ],
+  "correctAnswer": "string" // "A", "B", "C", atau "D"
+}
+`;
+};
+
+export const generatePromptCorrectMainIdea = (input) => {
+  const { question, userAnswer } = input;
+  const { text, question: questionText, options, correctAnswer } = question;
+
+  return `
+Anda adalah pelatih TOEFL ITP berpengalaman. Berdasarkan soal Reading Comprehension berikut, analisis jawaban pengguna dan berikan penjelasan koreksi yang jelas.
+
+**Detail Soal**:
+- Teks: "${text}"
+- Pertanyaan: "${questionText}"
+- Opsi:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+**Tugas**:
+Berikan analisis dalam format JSON:
+- "general": Penjelasan singkat tentang pentingnya mengidentifikasi ide utama atau tujuan teks (1-2 kalimat).
+- "howToSolve": 3 langkah praktis untuk menemukan ide utama atau tujuan teks (masing-masing 1 kalimat).
+- "reason":
+  - "correct": Alasan mengapa jawaban benar tepat, dengan referensi teks (1-2 kalimat + 1 contoh).
+  - "wrongA/B/C/D": Alasan mengapa setiap opsi salah (1 kalimat per opsi, kosongkan jika opsi benar).
+
+Gunakan bahasa sederhana dalam bahasa Indonesia dan Inggris sesuai level TOEFL.
+
+**Output JSON**:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+export const generatePromptReadingComprehensionDetail = (history) => {
+  return `
+Anda adalah ahli bahasa Inggris dan pembuat soal TOEFL ITP untuk Reading Comprehension, dengan fokus pada pengujian detail spesifik dalam teks. Buat 1 set soal autentik sesuai format TOEFL ITP, terdiri dari teks pendek (100-200 kata) bertema akademik atau semi-formal (misalnya sains, sejarah, teknologi, budaya, lingkungan, atau pendidikan) dan 2-5 soal yang masing-masing menguji informasi spesifik (fakta, angka, nama, peristiwa). Pastikan teks dan soal unik, tidak mirip dengan riwayat berikut:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\nTeks: "${item.text}"\nSoal: ${item.questions.map((q, i) => `\n${i + 1}. ${q.question}\nOpsi: A) ${q.options[0].text}, B) ${q.options[1].text}, C) ${q.options[2].text}, D) ${q.options[3].text}\nJawaban Benar: ${q.correctAnswer}`).join('')}\n`
+).join('\n')}
+
+**Persyaratan**:
+- **Teks**: Memiliki detail spesifik yang jelas (misalnya tanggal, nama, angka, peristiwa), ditulis dalam bahasa formal/semi-formal sesuai level TOEFL ITP.
+- **Soal (2-5)**: Setiap soal berfokus pada detail eksplisit dalam teks, dengan formulasi seperti:
+  - "According to the passage, what...?"
+  - "The passage states that..."
+  - "Which of the following is mentioned in the passage?"
+  - "What does the passage say about...?"
+- Pilih formulasi secara acak untuk variasi, tetapi pastikan soal menguji fakta langsung.
+- **Opsi**: 4 opsi jawaban (A, B, C, D) per soal:
+  - 1 opsi benar yang sesuai dengan detail di teks.
+  - 3 opsi salah yang relevan tetapi tidak akurat (misalnya salah fakta, tidak disebutkan, atau di luar konteks).
+- Hindari duplikasi tema, pola berulang, atau jawaban yang terlalu sugestif.
+- Gunakan bahasa yang jelas, sesuai untuk pelajar TOEFL.
+
+**Output JSON**:
+{
+  "questions": [
+    {
+      "text": "string", // Teks yang sama untuk semua soal
+      "question": "string", // Pertanyaan spesifik
+      "options": [
+        { "label": "A", "text": "string" },
+        { "label": "B", "text": "string" },
+        { "label": "C", "text": "string" },
+        { "label": "D", "text": "string" }
+      ],
+      "correctAnswer": "string" // "A", "B", "C", atau "D"
+    },
+    // 1-4 soal lainnya dengan struktur serupa
+  ]
+}
+`;
+};
+
+export const generatePromptCorrectReadingComprehensionDetail = (input) => {
+  const { question, userAnswer } = input;
+  const { text, question: questionText, options, correctAnswer } = question;
+
+  return `
+Anda adalah pelatih TOEFL ITP berpengalaman. Berdasarkan soal Reading Comprehension - Detail berikut, analisis jawaban pengguna dan berikan penjelasan koreksi yang jelas.
+
+**Detail Soal**:
+- Teks: "${text}"
+- Pertanyaan: "${questionText}"
+- Opsi:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+**Tugas**:
+Berikan analisis dalam format JSON:
+- "general": Penjelasan singkat tentang pentingnya menemukan detail spesifik dalam teks (1-2 kalimat).
+- "howToSolve": 3 langkah praktis untuk menemukan detail spesifik (masing-masing 1 kalimat).
+- "reason":
+  - "correct": Alasan mengapa jawaban benar tepat, dengan kutipan atau referensi teks (1-2 kalimat + 1 contoh/kutipan).
+  - "wrongA/B/C/D": Alasan mengapa setiap opsi salah (1 kalimat per opsi, kosongkan jika opsi benar).
+
+Gunakan bahasa sederhana dalam bahasa Indonesia dan Inggris sesuai level TOEFL.
+
+**Output JSON**:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
+  "reason": {
+    "correct": "string",
+    "wrongA": "string",
+    "wrongB": "string",
+    "wrongC": "string",
+    "wrongD": "string"
+  }
+}
+`;
+};
+
+
+export const generatePromptReadingComprehensionVocabulary = (history) => {
+  return `
+Anda adalah ahli bahasa Inggris dan pembuat soal TOEFL ITP untuk Reading Comprehension, dengan fokus pada pengujian Vocabulary in Context. Buat 1 set soal autentik sesuai format TOEFL ITP, terdiri dari teks pendek (100-200 kata) bertema akademik atau semi-formal (misalnya sains, sejarah, teknologi, budaya, lingkungan, atau pendidikan) dan 2-5 soal yang masing-masing menguji arti kata atau frasa berdasarkan konteks dalam teks. Pastikan teks dan soal unik, tidak mirip dengan riwayat berikut:
+
+${history.map((item, index) => 
+  `Contoh ${index + 1}:\nTeks: "${item.text}"\nSoal: ${item.questions.map((q, i) => `\n${i + 1}. ${q.question}\nOpsi: A) ${q.options[0].text}, B) ${q.options[1].text}, C) ${q.options[2].text}, D) ${q.options[3].text}\nJawaban Benar: ${q.correctAnswer}`).join('')}\n`
+).join('\n')}
+
+**Persyaratan**:
+- **Teks**: Memiliki 2-5 kata/frasa yang cocok untuk pengujian Vocabulary in Context (kata dengan makna bergantung konteks, misalnya memiliki multiple meanings), ditulis dalam bahasa formal/semi-formal sesuai level TOEFL ITP.
+- **Soal (2-5)**: Setiap soal berfokus pada arti kata/frasa spesifik dalam teks, dengan formulasi seperti:
+  - "The word 'X' in the passage is closest in meaning to..."
+  - "In the passage, the word 'X' refers to..."
+  - "What does the word 'X' mean in the context of the passage?"
+- Pilih formulasi secara acak untuk variasi, tetapi pastikan soal menguji makna berdasarkan konteks.
+- **Opsi**: 4 opsi jawaban (A, B, C, D) per soal:
+  - 1 opsi benar yang sesuai dengan makna kata/frasa dalam konteks teks.
+  - 3 opsi salah yang relevan (misalnya makna lain dari kata, sinonim umum, atau tidak sesuai konteks).
+- Hindari duplikasi tema, pola berulang, atau jawaban yang terlalu sugestif.
+- Gunakan bahasa yang jelas, sesuai untuk pelajar TOEFL.
+
+**Output JSON**:
+{
+  "questions": [
+    {
+      "text": "string", // Teks yang sama untuk semua soal
+      "question": "string", // Pertanyaan tentang makna kata
+      "options": [
+        { "label": "A", "text": "string" },
+        { "label": "B", "text": "string" },
+        { "label": "C", "text": "string" },
+        { "label": "D", "text": "string" }
+      ],
+      "correctAnswer": "string" // "A", "B", "C", atau "D"
+    },
+    // 1-4 soal lainnya dengan struktur serupa
+  ]
+}
+`;
+};
+
+export const generatePromptCorrectReadingComprehensionVocabulary = (input) => {
+  const { question, userAnswer } = input;
+  const { text, question: questionText, options, correctAnswer } = question;
+
+  return `
+Anda adalah pelatih TOEFL ITP berpengalaman. Berdasarkan soal Reading Comprehension - Vocabulary in Context berikut, analisis jawaban pengguna dan berikan penjelasan koreksi yang jelas.
+
+**Detail Soal**:
+- Teks: "${text}"
+- Pertanyaan: "${questionText}"
+- Opsi:
+  - A: "${options[0].text}"
+  - B: "${options[1].text}"
+  - C: "${options[2].text}"
+  - D: "${options[3].text}"
+- Jawaban Benar: "${correctAnswer}"
+- Jawaban Pengguna: "${userAnswer}"
+
+**Tugas**:
+Berikan analisis dalam format JSON:
+- "general": Penjelasan singkat tentang pentingnya memahami arti kata berdasarkan konteks dalam teks (1-2 kalimat).
+- "howToSolve": 3 langkah praktis untuk menentukan arti kata dalam konteks (masing-masing 1 kalimat).
+- "reason":
+  - "correct": Alasan mengapa jawaban benar tepat, dengan referensi konteks teks (1-2 kalimat + 1 contoh/kutipan).
+  - "wrongA/B/C/D": Alasan mengapa setiap opsi salah (1 kalimat per opsi, kosongkan jika opsi benar).
+
+Gunakan bahasa sederhana dalam bahasa Indonesia dan Inggris sesuai level TOEFL.
+
+**Output JSON**:
+{
+  "general": "string",
+  "howToSolve": ["string", "string", "string"],
   "reason": {
     "correct": "string",
     "wrongA": "string",

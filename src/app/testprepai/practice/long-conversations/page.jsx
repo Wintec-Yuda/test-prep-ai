@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { RiPlayFill, RiPauseFill, RiEyeLine, RiEyeOffLine } from 'react-icons/ri';
-import { generate, generatePromptLongConversations, generatePromptCorrect, parseDataJson } from '@/lib/gemini';
+import { generate, generatePromptLongConversations, generatePromptCorrectLongConversations, parseDataJson } from '@/lib/gemini';
 import BackButton from '@/components/BackButton';
 
 export default function LongConversationsPage() {
@@ -143,7 +143,7 @@ export default function LongConversationsPage() {
           },
           userAnswer: selectedAnswers[i],
         };
-        const prompt = generatePromptCorrect(input);
+        const prompt = generatePromptCorrectLongConversations(input);
         const aiResponse = await generate(prompt);
         const parsedCorrection = parseDataJson(aiResponse);
         newCorrections[i] = parsedCorrection;

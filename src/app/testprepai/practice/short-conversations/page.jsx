@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { RiPlayFill, RiPauseFill, RiEyeLine, RiEyeOffLine } from 'react-icons/ri';
-import { generate, generatePromptShortConversations, generatePromptCorrect, parseDataJson } from '@/lib/gemini';
+import { generate, generatePromptShortConversations, generatePromptCorrectShortConversations, parseDataJson } from '@/lib/gemini';
 import BackButton from '@/components/BackButton';
 
 export default function ShortConversationsPage() {
@@ -144,7 +144,7 @@ export default function ShortConversationsPage() {
         question: Question,
         userAnswer: selectedAnswer,
       };
-      const prompt = generatePromptCorrect(input);
+      const prompt = generatePromptCorrectShortConversations(input);
       const aiResponse = await generate(prompt);
       const parsedCorrection = parseDataJson(aiResponse);
       setCorrection(parsedCorrection);

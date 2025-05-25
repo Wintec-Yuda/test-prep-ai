@@ -939,35 +939,35 @@ Output JSON:
 
 export const generatePromptListeningSimulationResult = (data) => {
   return `
-Anda adalah tutor TOEFL ITP Listening. Analisis data jawaban berikut dan berikan output dalam format JSON seperti di bawah.
+Anda adalah tutor TOEFL ITP Listening. Analisis data jawaban berikut dan hasilkan output JSON sesuai format di bawah.
 
 **Data Input:**
 ${JSON.stringify(data, null, 2)}
 
 **Instruksi:**
 1. Hitung:
-   - Jumlah jawaban benar (cocokkan userAnswer dengan correctAnswer)
-   - Persentase benar
-   - Konversi ke skala TOEFL (31-68)
+   - Jumlah jawaban benar (bandingkan userAnswer dengan correctAnswer).
+   - Persentase kebenaran (dari total 50 soal).
+   - Konversi skor ke skala TOEFL ITP Listening (31-68).
 
 2. Analisis per bagian:
-   - Short (30 soal)
-   - Long (8 soal)
-   - Talks (12 soal)
-   (hitung benar, persentase, beri komentar)
+   - Short (30 soal): jumlah benar, persentase, komentar singkat tentang performa.
+   - Long (8 soal): jumlah benar, persentase, komentar singkat tentang performa.
+   - Talks (12 soal): jumlah benar, persentase, komentar singkat tentang performa.
 
 3. Identifikasi:
-   - Kekuatan (dari soal benar)
-   - Kelemahan (dari soal salah)
-   - Topik yang dikuasai dan perlu perbaikan
+   - Kekuatan: topik atau jenis soal yang dikuasai (berdasarkan jawaban benar).
+   - Kelemahan: topik atau jenis soal yang sering salah (berdasarkan jawaban salah).
+   - Topik dikuasai: daftar topik dengan performa baik.
+   - Topik perlu perbaikan: daftar topik dengan performa rendah.
 
-4. Beri 2-4 rekomendasi belajar
+4. Berikan 2-4 rekomendasi belajar spesifik dan praktis berdasarkan kelemahan.
 
 5. Evaluasi:
-   - Waktu pengerjaan (bandingkan dengan standar 35 menit)
-   - Penggunaan audio (playCounts)
+   - Waktu pengerjaan: bandingkan dengan standar 35 menit, beri insight.
+   - Penggunaan audio: analisis playCounts untuk pola penggunaan audio.
 
-**Output Format (PASTIKAN SESUAI INI):**
+**Format Output (WAJIB SESUAI):**
 {
   "summary": {
     "rawScore": { "correct": number, "total": 50, "percentage": number },
@@ -989,6 +989,6 @@ ${JSON.stringify(data, null, 2)}
     "audioUsage": string
   }
 }
-`
+`;
 }
 

@@ -80,88 +80,101 @@ export default function ConversationsPage() {
   }, []);
 
   // Fetch questions for all types
-  useEffect(() => {
-    const fetchQuestions = async () => {
-      setIsLoading(true);
-      setLoadingMessage("Memuat soal untuk Anda...");
-      try {
-        // Fetch Short Conversations
-        const promptShort = generatePromptShortConversations(questions.short, 10);
-        let allNewQuestionsShort = [];
-        for (let i = 0; i < 3; i++) {
-          const aiResponse = await generate(promptShort);
-          const parsedResult = parseDataJsonArray(aiResponse);
-          allNewQuestionsShort = [...allNewQuestionsShort, ...parsedResult];
-        }
+	useEffect(() => {
+		const fetchQuestions = async () => {
+			setIsLoading(true);
+			setLoadingMessage("Memuat soal untuk Anda, ini mungkin memakan waktu sekitar 1 menit...");
+			try {
+				// Fetch Short Conversations
+				const promptShort = generatePromptShortConversations(questions.short, 10);
+				let allNewQuestionsShort = [];
+				for (let i = 0; i < 3; i++) {
+					const aiResponse = await generate(promptShort);
+					const parsedResult = parseDataJsonArray(aiResponse);
+					allNewQuestionsShort = [...allNewQuestionsShort, ...parsedResult];
+				}
 
-        // Fetch Long Conversations
-        const promptLong = generatePromptLongConversations(questions.long, 4);
-        let allNewQuestionsLong = [];
-        for (let i = 0; i < 2; i++) {
-          const aiResponse = await generate(promptLong);
-          const parsedResult = parseDataJsonArray(aiResponse);
-          allNewQuestionsLong = [...allNewQuestionsLong, ...parsedResult];
-        }
+				// Fetch Long Conversations
+				const promptLong = generatePromptLongConversations(questions.long, 4);
+				let allNewQuestionsLong = [];
+				for (let i = 0; i < 2; i++) {
+					const aiResponse = await generate(promptLong);
+					const parsedResult = parseDataJsonArray(aiResponse);
+					allNewQuestionsLong = [...allNewQuestionsLong, ...parsedResult];
+				}
 
-        // Fetch Talks
-        const promptTalks = generatePromptTalks(questions.talks, 4);
-        let allNewQuestionsTalks = [];
-        for (let i = 0; i < 3; i++) {
-          const aiResponse = await generate(promptTalks);
-          const parsedResult = parseDataJsonArray(aiResponse);
-          allNewQuestionsTalks = [...allNewQuestionsTalks, ...parsedResult];
-        }
+				// Fetch Talks
+				const promptTalks = generatePromptTalks(questions.talks, 4);
+				let allNewQuestionsTalks = [];
+				for (let i = 0; i < 3; i++) {
+					const aiResponse = await generate(promptTalks);
+					const parsedResult = parseDataJsonArray(aiResponse);
+					allNewQuestionsTalks = [...allNewQuestionsTalks, ...parsedResult];
+				}
 
-        // Update questions and play counts
-        setQuestions((prev) => ({
-          short: [...prev.short, ...allNewQuestionsShort],
-          long: [...prev.long, ...allNewQuestionsLong],
-          talks: [...prev.talks, ...allNewQuestionsTalks],
-        }));
+				// Validate question counts
+				const isShortValid = allNewQuestionsShort.length === 30;
+				const isLongValid =
+					allNewQuestionsLong.length === 2 &&
+					allNewQuestionsLong.every((q) => q.questions?.length === 4);
+				const isTalksValid =
+					allNewQuestionsTalks.length === 3 &&
+					allNewQuestionsTalks.every((q) => q.questions?.length === 4);
 
-        setPlayCounts((prev) => ({
-          short: {
-            ...prev.short,
-            ...allNewQuestionsShort.reduce(
-              (acc, _, index) => ({
-                ...acc,
-                [questions.short.length + index]: 0,
-              }),
-              {}
-            ),
-          },
-          long: {
-            ...prev.long,
-            ...allNewQuestionsLong.reduce(
-              (acc, _, index) => ({
-                ...acc,
-                [questions.long.length + index]: 0,
-              }),
-              {}
-            ),
-          },
-          talks: {
-            ...prev.talks,
-            ...allNewQuestionsTalks.reduce(
-              (acc, _, index) => ({
-                ...acc,
-                [questions.talks.length + index]: 0,
-              }),
-              {}
-            ),
-          },
-        }));
-      } catch (error) {
-        toast.error("Gagal memuat soal. Silakan coba lagi.", {
-          position: "top-right",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
+				if (!isShortValid || !isLongValid || !isTalksValid) {
+					throw new Error("Jumlah soal tidak sesuai dengan yang diharapkan.");
+				}
 
-    fetchQuestions();
-  }, []);
+				// Update questions and play counts
+				setQuestions((prev) => ({
+					short: [...prev.short, ...allNewQuestionsShort],
+					long: [...prev.long, ...allNewQuestionsLong],
+					talks: [...prev.talks, ...allNewQuestionsTalks],
+				}));
+
+				setPlayCounts((prev) => ({
+					short: {
+						...prev.short,
+						...allNewQuestionsShort.reduce(
+							(acc, _, index) => ({
+								...acc,
+								[questions.short.length + index]: 0,
+							}),
+							{}
+						),
+					},
+					long: {
+						...prev.long,
+						...allNewQuestionsLong.reduce(
+							(acc, _, index) => ({
+								...acc,
+								[questions.long.length + index]: 0,
+							}),
+							{}
+						),
+					},
+					talks: {
+						...prev.talks,
+						...allNewQuestionsTalks.reduce(
+							(acc, _, index) => ({
+								...acc,
+								[questions.talks.length + index]: 0,
+							}),
+							{}
+						),
+					},
+				}));
+			} catch (error) {
+				toast.error("Gagal memuat soal. Silakan coba lagi.", {
+					position: "top-right",
+				});
+			} finally {
+				setIsLoading(false);
+			}
+		};
+
+		fetchQuestions();
+	}, []);
 
   const selectedAnswersRef = useRef(selectedAnswers);
 
@@ -352,6 +365,10 @@ export default function ConversationsPage() {
 
   const handleSubmit = async (answers) => {
     if (hasSubmitted) return;
+
+		// Scroll to top
+		window.scrollTo({ top: 0, behavior: "smooth" });
+
     setHasSubmitted(true);
     setIsSubmitting(true); // Start submitting loading
     setLoadingMessage("Menganalisis jawaban Anda...");
@@ -761,7 +778,13 @@ export default function ConversationsPage() {
                     animate={{ opacity: 1 }}
                     className="text-center text-gray-600"
                   >
-                    Gagal memuat soal. Silakan coba lagi.
+                    <p>Gagal memuat soal. Silakan coba lagi.</p>
+										<button
+											onClick={() => window.location.reload()}
+											className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+										>
+											Muat Ulang
+										</button>
                   </motion.div>
                 )}
               </AnimatePresence>

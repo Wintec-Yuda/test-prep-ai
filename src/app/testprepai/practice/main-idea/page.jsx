@@ -70,7 +70,6 @@ export default function MainIdeaPage() {
       setCorrection(parsedCorrection);
     } catch (error) {
       toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -100,7 +99,6 @@ export default function MainIdeaPage() {
       setCorrection(null);
     } catch (error) {
       toast.error("Gagal memuat soal baru. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }

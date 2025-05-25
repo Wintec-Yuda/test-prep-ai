@@ -69,7 +69,6 @@ export default function SentenceCompletionPage() {
       setCorrection(parsedCorrection);
     } catch (error) {
       toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -99,7 +98,6 @@ export default function SentenceCompletionPage() {
       setCorrection(null);
     } catch (error) {
       toast.error("Gagal memuat soal baru. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }

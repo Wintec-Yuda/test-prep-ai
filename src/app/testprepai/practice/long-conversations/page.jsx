@@ -151,7 +151,6 @@ export default function LongConversationsPage() {
       setCorrections(newCorrections);
     } catch (error) {
       toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -187,7 +186,6 @@ export default function LongConversationsPage() {
       stopDialogue();
     } catch (error) {
       toast.error("Gagal memuat percakapan baru. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }

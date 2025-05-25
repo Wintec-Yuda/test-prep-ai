@@ -77,7 +77,6 @@ export default function ReadingComprehensionVocabularyPage() {
       setCorrections(newCorrections);
     } catch (error) {
       toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -107,7 +106,6 @@ export default function ReadingComprehensionVocabularyPage() {
       setCorrections({});
     } catch (error) {
       toast.error("Gagal memuat soal baru. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }

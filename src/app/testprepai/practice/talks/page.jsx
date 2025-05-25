@@ -149,7 +149,6 @@ export default function TalksPage() {
       setCorrections(newCorrections);
     } catch (error) {
       toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -185,7 +184,6 @@ export default function TalksPage() {
       stopMonologue();
     } catch (error) {
       toast.error("Gagal memuat monolog baru. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }

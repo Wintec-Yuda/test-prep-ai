@@ -66,12 +66,10 @@ export default function ErrorIdentificationPage() {
       const prompt = generatePromptCorrectErrorIdentification(input);
       const aiResponse = await generate(prompt);
       const parsedCorrection = parseDataJson(aiResponse);
-      console.log(parsedCorrection);
       
       setCorrection(parsedCorrection);
     } catch (error) {
       toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -101,7 +99,6 @@ export default function ErrorIdentificationPage() {
       setCorrection(null);
     } catch (error) {
       toast.error("Gagal memuat soal baru. Silakan coba lagi.", { position: "top-right" });
-      console.error(error);
     } finally {
       setIsLoading(false);
     }

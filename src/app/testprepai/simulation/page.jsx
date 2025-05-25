@@ -10,7 +10,7 @@ export default function PracticePage() {
       title: "Simulasi Tes Listening Comprehension - Short Conversations | Long Conversations | Talks",
       description: "Latih kemampuan mendengar dengan dialog singkat dan panjang.",
       href: "/testprepai/simulation/listening",
-      isActive: false,
+      isActive: true,
     },
     {
       title: "Simulasi Tes Structure and Written Expression - Sentence Completion | Error Identification",

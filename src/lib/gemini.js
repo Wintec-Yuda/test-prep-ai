@@ -155,7 +155,7 @@ ${count > 1 ?
 
 export const generatePromptLongConversations = (history, count = 1) => {
   return `
-Anda ahli TOEFL ITP dengan fokus Listening - Long Conversations. Buat ${count} soal baru yang autentik dan berbeda dari riwayat berikut:
+Anda ahli TOEFL ITP dengan fokus Listening - Long Conversations. Buat 1 soal baru yang autentik dan berbeda dari riwayat berikut:
 
 Contoh soal sebelumnya:
 ${JSON.stringify(history, null, 2)}
@@ -206,10 +206,9 @@ ${count > 1 ?
 }`}
 `;
 };
-
 export const generatePromptTalks = (history, count = 1) => {
   return `
-You are an expert in TOEFL ITP Listening Comprehension (Talks). Create ${count} authentic TOEFL-style question set with a unique context not similar to previous ones.
+You are an expert in TOEFL ITP Listening Comprehension (Talks). Create 1 authentic TOEFL-style question set with a unique context not similar to previous ones.
 
 Previous examples:
 ${JSON.stringify(history, null, 2)}
@@ -301,7 +300,6 @@ ${count > 1 ?
 }
 `}`
 };
-
 export const generatePromptErrorIdentification = (history, count = 1) => {
   return `
 Anda adalah ahli TOEFL ITP, fokus pada Structure and Written Expression - Error Identification. Buat ${count} soal autentik sesuai format TOEFL ITP. Hindari tema, struktur, atau fokus grammar yang sudah muncul.
@@ -630,7 +628,6 @@ ${count > 1 ?
 }
 
 // generate prompt correct
-
 export const generatePromptCorrectShortConversations = (input) => {
   const { question, userAnswer } = input;
   const { dialog, question: questionText, options, correctAnswer } = question;
@@ -707,7 +704,6 @@ Buat penjelasan JSON:
 Gunakan bahasa Indonesia & Inggris sederhana. Jika opsi adalah jawaban benar atau dipilih dengan benar, kosongkan alasan salahnya.
 `;
 };
-
 export const generatePromptCorrectTalks = (input) => {
   const { question, userAnswer } = input;
   const { monologue, question: questionText, options, correctAnswer } = question;
@@ -811,7 +807,6 @@ Buat analisis dalam JSON:
 Jawaban dalam bahasa Indonesia dan Inggris yang mudah dimengerti.
 `;
 };
-
 export const generatePromptCorrectMainIdea = ({ question, userAnswer }) => {
   const { text, question: qText, options, correctAnswer } = question;
   return `
@@ -939,3 +934,61 @@ Output JSON:
 }
 `;
 };
+
+// generate prompt analysis listening simulation
+
+export const generatePromptListeningSimulationResult = (data) => {
+  return `
+Anda adalah tutor TOEFL ITP Listening. Analisis data jawaban berikut dan berikan output dalam format JSON seperti di bawah.
+
+**Data Input:**
+${JSON.stringify(data, null, 2)}
+
+**Instruksi:**
+1. Hitung:
+   - Jumlah jawaban benar (cocokkan userAnswer dengan correctAnswer)
+   - Persentase benar
+   - Konversi ke skala TOEFL (31-68)
+
+2. Analisis per bagian:
+   - Short (30 soal)
+   - Long (8 soal)
+   - Talks (12 soal)
+   (hitung benar, persentase, beri komentar)
+
+3. Identifikasi:
+   - Kekuatan (dari soal benar)
+   - Kelemahan (dari soal salah)
+   - Topik yang dikuasai dan perlu perbaikan
+
+4. Beri 2-4 rekomendasi belajar
+
+5. Evaluasi:
+   - Waktu pengerjaan (bandingkan dengan standar 35 menit)
+   - Penggunaan audio (playCounts)
+
+**Output Format (PASTIKAN SESUAI INI):**
+{
+  "summary": {
+    "rawScore": { "correct": number, "total": 50, "percentage": number },
+    "toeflScaledScore": number,
+    "interpretation": string
+  },
+  "performanceByType": {
+    "short": { "correct": number, "total": 30, "percentage": number, "comment": string },
+    "long": { "correct": number, "total": 8, "percentage": number, "comment": string },
+    "talks": { "correct": number, "total": 12, "percentage": number, "comment": string }
+  },
+  "strengths": [string],
+  "weaknesses": [string],
+  "recommendations": [string],
+  "understoodTopics": [string],
+  "needsImprovement": [string],
+  "behaviorInsights": {
+    "timeTaken": string,
+    "audioUsage": string
+  }
+}
+`
+}
+

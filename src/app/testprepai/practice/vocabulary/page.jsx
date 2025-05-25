@@ -7,6 +7,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { generate, generatePromptReadingComprehensionVocabulary, generatePromptCorrectReadingComprehensionVocabulary, parseDataJson } from '@/lib/gemini';
 import BackButton from '@/components/BackButton';
+import CorrectionFeedback from '@/components/CorrectionFeedback';
+import ErrorMessagePractice from '@/components/ErrorMessagePractice';
 
 export default function ReadingComprehensionVocabularyPage() {
   const [questions, setQuestions] = useState([]);
@@ -21,14 +23,14 @@ export default function ReadingComprehensionVocabularyPage() {
   useEffect(() => {
     const fetchInitialQuestions = async () => {
       setIsLoading(true);
-      setLoadingMessage("Memuat soal pertama untuk Anda...");
+      setLoadingMessage("Loading your first set of questions...");
       try {
         const prompt = generatePromptReadingComprehensionVocabulary(questionHistory);
         const aiResponse = await generate(prompt);
         const parsedResult = parseDataJson(aiResponse);
         setQuestions(parsedResult.questions);
       } catch (error) {
-        toast.error("Gagal memuat soal. Silakan coba lagi.", { position: "top-right" });
+        toast.error("Failed to load questions. Please try again.", { position: "top-right" });
       } finally {
         setIsLoading(false);
       }
@@ -47,13 +49,13 @@ export default function ReadingComprehensionVocabularyPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const unanswered = questions.some((_, idx) => !selectedAnswers[idx]);
     if (unanswered) {
-      toast.warn("Jawab semua soal terlebih dahulu!", { position: "top-right" });
+      toast.warn("Please answer all questions before submitting.", { position: "top-right" });
       return;
     }
 
     setIsSubmitted(true);
     setIsLoading(true);
-    setLoadingMessage("Mengoreksi semua jawaban Anda...");
+    setLoadingMessage("Grading your answers...");
 
     try {
       const newCorrections = {};
@@ -71,12 +73,14 @@ export default function ReadingComprehensionVocabularyPage() {
         const prompt = generatePromptCorrectReadingComprehensionVocabulary(input);
         const aiResponse = await generate(prompt);
         const parsedCorrection = parseDataJson(aiResponse);
+        
         newCorrections[idx] = parsedCorrection;
       }
 
       setCorrections(newCorrections);
     } catch (error) {
-      toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to generate feedback. Please try again.", { position: "top-right" });
+      setIsLoading(false);
     } finally {
       setIsLoading(false);
     }
@@ -85,7 +89,7 @@ export default function ReadingComprehensionVocabularyPage() {
   const handleNext = async () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsLoading(true);
-    setLoadingMessage("Mempersiapkan soal berikutnya untuk Anda...");
+    setLoadingMessage("Preparing your next set of questions...");
     try {
       if (questions.length > 0) {
         setQuestionHistory(prev => [...prev.slice(-5), { text: questions[0].text, questions }]);
@@ -105,7 +109,7 @@ export default function ReadingComprehensionVocabularyPage() {
       setIsSubmitted(false);
       setCorrections({});
     } catch (error) {
-      toast.error("Gagal memuat soal baru. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to load new questions. Please try again.", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
@@ -127,7 +131,7 @@ export default function ReadingComprehensionVocabularyPage() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-3xl font-bold text-gray-900 mb-4 text-center"
         >
-          Latihan Soal: Reading Comprehension - Vocabulary in Context
+          Practice: Reading Comprehension - Vocabulary in Context
         </motion.h1>
 
         <AnimatePresence mode="wait">
@@ -169,7 +173,7 @@ export default function ReadingComprehensionVocabularyPage() {
             >
               {/* Text Section */}
               <div className="mb-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Bacaan:</h2>
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">Passage:</h2>
                 <p className="text-gray-700 text-lg whitespace-pre-wrap">{questions[0].text}</p>
               </div>
 
@@ -219,35 +223,7 @@ export default function ReadingComprehensionVocabularyPage() {
                   </div>
 
                   {/* Correction Section */}
-                  {isSubmitted && corrections[idx] && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      transition={{ duration: 0.3 }}
-                      className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200"
-                    >
-                      <h4 className="text-lg font-semibold text-gray-900 mb-2">Penjelasan Koreksi</h4>
-                      <p className="text-gray-700 mb-2"><strong>Umum:</strong> {corrections[idx].general}</p>
-                      <p className="text-gray-700 mb-2"><strong>Cara Menyelesaikan:</strong></p>
-                      <ol className="list-decimal list-inside text-gray-700 mb-2">
-                        {corrections[idx].howToSolve.map((step, i) => (
-                          <li key={i}>{step}</li>
-                        ))}
-                      </ol>
-                      <p className="text-gray-700 mb-2"><strong>Alasan:</strong></p>
-                      <ul className="list-disc list-inside text-gray-700">
-                        <li><strong>Benar:</strong> {corrections[idx].reason.correct}</li>
-                        {question.options.map((option) => (
-                          option.label !== question.correctAnswer && (
-                            <li key={option.label}>
-                              <strong>{option.label} (Salah):</strong>{' '}
-                              {corrections[idx].reason[`wrong${option.label}`] || 'Tidak ada alasan tambahan.'}
-                            </li>
-                          )
-                        ))}
-                      </ul>
-                    </motion.div>
-                  )}
+                  <CorrectionFeedback isSubmitted={isSubmitted} correction={corrections[idx]} question={question} />
                 </div>
               ))}
 
@@ -262,7 +238,7 @@ export default function ReadingComprehensionVocabularyPage() {
                       : 'bg-blue-600 text-white hover:bg-blue-700'
                   }`}
                 >
-                  Koreksi Semua
+                  Submit Answers
                 </button>
                 <button
                   onClick={handleNext}
@@ -273,19 +249,12 @@ export default function ReadingComprehensionVocabularyPage() {
                       : 'bg-gray-300 text-gray-600 cursor-not-allowed'
                   }`}
                 >
-                  Lanjut
+                  Next Set
                 </button>
               </div>
             </motion.div>
           ) : (
-            <motion.div
-              key="error"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center text-gray-600"
-            >
-              Gagal memuat soal. Silakan coba lagi.
-            </motion.div>
+            <ErrorMessagePractice />
           )}
         </AnimatePresence>
       </div>

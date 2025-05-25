@@ -6,26 +6,26 @@ import DashboardCard from '@/components/DashboardCard.jsx';
 export default function DashboardPage() {
   const features = [
     {
-      title: 'Latihan Soal',
-      description: 'Latihan soal harian untuk meningkatkan kemampuan TOEFL ITP Anda.',
+      title: 'Practice Questions',
+      description: 'Daily practice questions to boost your TOEFL ITP skills.',
       href: '/testprepai/practice',
       isActive: true,
     },
     {
-      title: 'Simulasi Tes',
-      description: 'Simulasi tes lengkap mirip TOEFL ITP dengan timer.',
+      title: 'Test Simulation',
+      description: 'Experience a full TOEFL ITP-style test with a timer.',
       href: '/testprepai/simulation',
       isActive: true,
     },
     {
-      title: 'Analisis Performa',
-      description: 'Lihat kelemahan Anda dan tingkatkan skor.',
+      title: 'Performance Analytics',
+      description: 'Identify your weaknesses and improve your score.',
       href: '/testprepai/analytics',
       isActive: false,
     },
     {
-      title: 'Materi Pembelajaran',
-      description: 'Materi belajar personal sesuai kelemahan Anda.',
+      title: 'Learning Materials',
+      description: 'Personalized study resources tailored to your needs.',
       href: '/testprepai/materials',
       isActive: false,
     },
@@ -45,15 +45,15 @@ export default function DashboardPage() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6 text-center"
         >
-          Selamat Datang di Dashboard TestPrepAI
+          Welcome to Your TestPrepAI Dashboard
         </motion.h1>
         <motion.p
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.5 }}
-          className="text-lg text-gray-600 mb-12 text-center"
+          className="text-lg text-gray-600 mb-12 text-center max-w-2xl mx-auto"
         >
-          Mulai belajar TOEFL ITP Anda dengan memilih fitur di bawah ini. didukung AI canggih!
+          Kickstart your TOEFL ITP preparation with our AI-powered tools. Select a feature below to begin!
         </motion.p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature, index) => (

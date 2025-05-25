@@ -7,6 +7,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { generate, generatePromptMainIdea, generatePromptCorrectMainIdea, parseDataJson } from '@/lib/gemini';
 import BackButton from '@/components/BackButton';
+import CorrectionFeedback from '@/components/CorrectionFeedback';
+import ErrorMessagePractice from '@/components/ErrorMessagePractice';
 
 export default function MainIdeaPage() {
   const [question, setQuestion] = useState(null);
@@ -21,14 +23,14 @@ export default function MainIdeaPage() {
   useEffect(() => {
     const fetchInitialQuestion = async () => {
       setIsLoading(true);
-      setLoadingMessage("Memuat soal pertama untuk Anda...");
+      setLoadingMessage("Loading your first question...");
       try {
         const prompt = generatePromptMainIdea(questionHistory);
         const aiResponse = await generate(prompt);
         const parsedResult = parseDataJson(aiResponse);
         setQuestion(parsedResult);
       } catch (error) {
-        toast.error("Gagal memuat soal. Silakan coba lagi.", { position: "top-right" });
+        toast.error("Failed to load question. Please try again.", { position: "top-right" });
       } finally {
         setIsLoading(false);
       }
@@ -46,13 +48,13 @@ export default function MainIdeaPage() {
   const handleSubmit = async () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!selectedAnswer) {
-      toast.warn("Pilih jawaban terlebih dahulu!", { position: "top-right" });
+      toast.warn("Please select an answer before submitting.", { position: "top-right" });
       return;
     }
 
     setIsSubmitted(true);
     setIsLoading(true);
-    setLoadingMessage("Sedang mengoreksi jawaban Anda...");
+    setLoadingMessage("Grading your answer...");
 
     try {
       const input = {
@@ -69,7 +71,7 @@ export default function MainIdeaPage() {
       const parsedCorrection = parseDataJson(aiResponse);
       setCorrection(parsedCorrection);
     } catch (error) {
-      toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to generate feedback. Please try again.", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
@@ -78,7 +80,7 @@ export default function MainIdeaPage() {
   const handleNext = async () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsLoading(true);
-    setLoadingMessage("Mempersiapkan soal berikutnya untuk Anda...");
+    setLoadingMessage("Preparing your next question...");
     try {
       if (question) {
         setQuestionHistory(prev => [...prev.slice(-5), question]);
@@ -98,7 +100,7 @@ export default function MainIdeaPage() {
       setIsSubmitted(false);
       setCorrection(null);
     } catch (error) {
-      toast.error("Gagal memuat soal baru. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to load new question. Please try again.", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
@@ -120,7 +122,7 @@ export default function MainIdeaPage() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-3xl font-bold text-gray-900 mb-4 text-center"
         >
-          Latihan Soal: Reading Comprehension - Main Idea
+          Practice: Reading Comprehension - Main Idea
         </motion.h1>
 
         <AnimatePresence mode="wait">
@@ -162,7 +164,7 @@ export default function MainIdeaPage() {
             >
               {/* Text Section */}
               <div className="mb-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Bacaan:</h2>
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">Passage:</h2>
                 <p className="text-gray-700 text-lg whitespace-pre-wrap">{question.text}</p>
               </div>
 
@@ -212,35 +214,7 @@ export default function MainIdeaPage() {
               </div>
 
               {/* Correction Section */}
-              {isSubmitted && correction && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  transition={{ duration: 0.3 }}
-                  className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200"
-                >
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Penjelasan Koreksi</h3>
-                  <p className="text-gray-700 mb-2"><strong>Umum:</strong> {correction.general}</p>
-                  <p className="text-gray-700 mb-2"><strong>Cara Menyelesaikan:</strong></p>
-                  <ol className="list-decimal list-inside text-gray-700 mb-2">
-                    {correction.howToSolve.map((step, idx) => (
-                      <li key={idx}>{step}</li>
-                    ))}
-                  </ol>
-                  <p className="text-gray-700 mb-2"><strong>Alasan:</strong></p>
-                  <ul className="list-disc list-inside text-gray-700">
-                    <li><strong>Benar:</strong> {correction.reason.correct}</li>
-                    {question.options.map((option) => (
-                      option.label !== question.correctAnswer && (
-                        <li key={option.label}>
-                          <strong>{option.label} (Salah):</strong>{' '}
-                          {correction.reason[`wrong${option.label}`] || 'Tidak ada alasan tambahan.'}
-                        </li>
-                      )
-                    ))}
-                  </ul>
-                </motion.div>
-              )}
+              <CorrectionFeedback isSubmitted={isSubmitted} correction={correction} question={question} />
 
               {/* Buttons Section */}
               <div className="flex justify-between mt-4">
@@ -253,7 +227,7 @@ export default function MainIdeaPage() {
                       : 'bg-blue-600 text-white hover:bg-blue-700'
                   }`}
                 >
-                  Koreksi
+                  Submit Answer
                 </button>
                 <button
                   onClick={handleNext}
@@ -264,19 +238,12 @@ export default function MainIdeaPage() {
                       : 'bg-gray-300 text-gray-600 cursor-not-allowed'
                   }`}
                 >
-                  Lanjut
+                  Next Question
                 </button>
               </div>
             </motion.div>
           ) : (
-            <motion.div
-              key="error"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center text-gray-600"
-            >
-              Gagal memuat soal. Silakan coba lagi.
-            </motion.div>
+            <ErrorMessagePractice />
           )}
         </AnimatePresence>
       </div>

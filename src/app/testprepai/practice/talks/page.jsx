@@ -7,6 +7,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import { RiPlayFill, RiPauseFill, RiEyeLine, RiEyeOffLine } from 'react-icons/ri';
 import { generate, generatePromptTalks, generatePromptCorrectTalks, parseDataJson } from '@/lib/gemini';
 import BackButton from '@/components/BackButton';
+import CorrectionFeedback from '@/components/CorrectionFeedback';
+import ErrorMessagePractice from '@/components/ErrorMessagePractice';
 
 export default function TalksPage() {
   const [monologue, setMonologue] = useState(null);
@@ -28,7 +30,7 @@ export default function TalksPage() {
       const voices = synth.getVoices();
       if (voices.length > 0) {
         setVoicesLoaded(true);
-        // Default ke suara pria, bisa diubah ke wanita jika diperlukan
+        // Default to male voice, can be changed to female if needed
         const male = voices.find(voice => voice.name.toLowerCase().includes("male")) || voices[0];
         setSpeakerVoice(male);
       }
@@ -47,14 +49,14 @@ export default function TalksPage() {
   useEffect(() => {
     const fetchInitialMonologue = async () => {
       setIsLoading(true);
-      setLoadingMessage("Memuat monolog pertama untuk Anda...");
+      setLoadingMessage("Loading your first monologue...");
       try {
         const prompt = generatePromptTalks(monologueHistory);
         const aiResponse = await generate(prompt);
         const parsedResult = parseDataJson(aiResponse);
         setMonologue(parsedResult);
       } catch (error) {
-        toast.error("Gagal memuat monolog. Silakan coba lagi.", { position: "top-right" });
+        toast.error("Failed to load monologue. Please try again.", { position: "top-right" });
       } finally {
         setIsLoading(false);
       }
@@ -65,7 +67,7 @@ export default function TalksPage() {
 
   const playMonologue = (monologueLines) => {
     if (!voicesLoaded || !speakerVoice) {
-      toast.error("Audio tidak didukung. Silakan aktifkan teks.", { position: "top-right" });
+      toast.error("Audio is not supported. Please enable text display.", { position: "top-right" });
       setShowText(true);
       setIsPlaying(false);
       return;
@@ -119,15 +121,15 @@ export default function TalksPage() {
   };
 
   const handleSubmit = async () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll ke atas di awal
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (Object.keys(selectedAnswers).length !== monologue.questions.length) {
-      toast.warn("Pilih jawaban untuk semua pertanyaan terlebih dahulu!", { position: "top-right" });
+      toast.warn("Please answer all questions before submitting.", { position: "top-right" });
       return;
     }
 
     setIsSubmitted(true);
     setIsLoading(true);
-    setLoadingMessage("Sedang mengoreksi jawaban Anda...");
+    setLoadingMessage("Grading your answers...");
 
     try {
       const newCorrections = {};
@@ -148,16 +150,16 @@ export default function TalksPage() {
       }
       setCorrections(newCorrections);
     } catch (error) {
-      toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to generate feedback. Please try again.", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleNext = async () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll ke atas di awal
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsLoading(true);
-    setLoadingMessage("Mempersiapkan monolog berikutnya untuk Anda...");
+    setLoadingMessage("Preparing your next monologue...");
     try {
       if (monologue) {
         setMonologueHistory(prev => [...prev.slice(-5), monologue]);
@@ -183,7 +185,7 @@ export default function TalksPage() {
       setCorrections({});
       stopMonologue();
     } catch (error) {
-      toast.error("Gagal memuat monolog baru. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to load new monologue. Please try again.", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
@@ -205,7 +207,7 @@ export default function TalksPage() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-3xl font-bold text-gray-900 mb-4 text-center"
         >
-          Latihan Soal: Talks
+          Practice: Talks
         </motion.h1>
 
         <AnimatePresence mode="wait">
@@ -258,14 +260,14 @@ export default function TalksPage() {
                   className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200"
                 >
                   {showText ? <RiEyeOffLine size={20} /> : <RiEyeLine size={20} />}
-                  {showText ? "Sembunyikan Teks" : "Tampilkan Teks"}
+                  {showText ? "Hide Text" : "Show Text"}
                 </button>
               </div>
 
               {/* Monologue Section */}
               {showText && (
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Monolog</h2>
+                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Monologue</h2>
                   {monologue.monologue.map((line, index) => (
                     <p key={index} className="text-gray-700 mb-2">{line.text}</p>
                   ))}
@@ -274,7 +276,7 @@ export default function TalksPage() {
 
               {/* Questions Section */}
               <div className="mb-6">
-                <h2 className="text-lg font-medium text-gray-900 mb-4">Pertanyaan:</h2>
+                <h2 className="text-lg font-medium text-gray-900 mb-4">Questions:</h2>
                 {monologue.questions.map((q, index) => (
                   <div key={index} className="mb-8">
                     <h3 className="text-lg font-medium text-gray-900 mb-4">{q.question}</h3>
@@ -309,35 +311,7 @@ export default function TalksPage() {
                       ))}
                     </div>
                     {/* Correction Section */}
-                    {isSubmitted && corrections[index] && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        transition={{ duration: 0.3 }}
-                        className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200"
-                      >
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Penjelasan Koreksi</h3>
-                        <p className="text-gray-700 mb-2"><strong>General:</strong> {corrections[index].general}</p>
-                        <p className="text-gray-700 mb-2"><strong>How to Solve:</strong></p>
-                        <ol className="list-decimal list-inside text-gray-700 mb-2">
-                          {corrections[index].howToSolve.map((step, idx) => (
-                            <li key={idx}>{step}</li>
-                          ))}
-                        </ol>
-                        <p className="text-gray-700 mb-2"><strong>Reason:</strong></p>
-                        <ul className="list-disc list-inside text-gray-700">
-                          <li><strong>Correct:</strong> {corrections[index].reason.correct}</li>
-                          {q.options.map((option) => (
-                            option.label !== q.correctAnswer && (
-                              <li key={option.label}>
-                                <strong>{option.label} (Wrong):</strong>{' '}
-                                {corrections[index].reason[`wrong${option.label}`] || 'Tidak ada alasan tambahan.'}
-                              </li>
-                            )
-                          ))}
-                        </ul>
-                      </motion.div>
-                    )}
+                    <CorrectionFeedback isSubmitted={isSubmitted} correction={corrections[index]} question={q} />
                   </div>
                 ))}
               </div>
@@ -353,7 +327,7 @@ export default function TalksPage() {
                       : 'bg-blue-600 text-white hover:bg-blue-700'
                   }`}
                 >
-                  Koreksi
+                  Submit Answers
                 </button>
                 <button
                   onClick={handleNext}
@@ -364,19 +338,12 @@ export default function TalksPage() {
                       : 'bg-gray-300 text-gray-600 cursor-not-allowed'
                   }`}
                 >
-                  Lanjut
+                  Next Monologue
                 </button>
               </div>
             </motion.div>
           ) : (
-            <motion.div
-              key="error"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center text-gray-600"
-            >
-              Gagal memuat monolog. Silakan coba lagi.
-            </motion.div>
+            <ErrorMessagePractice />
           )}
         </AnimatePresence>
       </div>

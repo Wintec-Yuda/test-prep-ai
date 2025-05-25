@@ -7,6 +7,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { generate, generatePromptSentenceCompletion, generatePromptCorrectSentenceCompletion, parseDataJson } from '@/lib/gemini';
 import BackButton from '@/components/BackButton';
+import CorrectionFeedback from '@/components/CorrectionFeedback';
+import ErrorMessagePractice from '@/components/ErrorMessagePractice';
 
 export default function SentenceCompletionPage() {
   const [question, setQuestion] = useState(null);
@@ -21,14 +23,14 @@ export default function SentenceCompletionPage() {
   useEffect(() => {
     const fetchInitialQuestion = async () => {
       setIsLoading(true);
-      setLoadingMessage("Memuat soal pertama untuk Anda...");
+      setLoadingMessage("Loading your first question...");
       try {
         const prompt = generatePromptSentenceCompletion(questionHistory);
         const aiResponse = await generate(prompt);
         const parsedResult = parseDataJson(aiResponse);
         setQuestion(parsedResult);
       } catch (error) {
-        toast.error("Gagal memuat soal. Silakan coba lagi.", { position: "top-right" });
+        toast.error("Failed to load question. Please try again.", { position: "top-right" });
       } finally {
         setIsLoading(false);
       }
@@ -44,15 +46,15 @@ export default function SentenceCompletionPage() {
   };
 
   const handleSubmit = async () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll ke atas di awal
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!selectedAnswer) {
-      toast.warn("Pilih jawaban terlebih dahulu!", { position: "top-right" });
+      toast.warn("Please select an answer before submitting.", { position: "top-right" });
       return;
     }
 
     setIsSubmitted(true);
     setIsLoading(true);
-    setLoadingMessage("Sedang mengoreksi jawaban Anda...");
+    setLoadingMessage("Grading your answer...");
 
     try {
       const input = {
@@ -68,16 +70,16 @@ export default function SentenceCompletionPage() {
       const parsedCorrection = parseDataJson(aiResponse);
       setCorrection(parsedCorrection);
     } catch (error) {
-      toast.error("Gagal menghasilkan koreksi. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to generate feedback. Please try again.", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleNext = async () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll ke atas di awal
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsLoading(true);
-    setLoadingMessage("Mempersiapkan soal berikutnya untuk Anda...");
+    setLoadingMessage("Preparing your next question...");
     try {
       if (question) {
         setQuestionHistory(prev => [...prev.slice(-5), question]);
@@ -97,7 +99,7 @@ export default function SentenceCompletionPage() {
       setIsSubmitted(false);
       setCorrection(null);
     } catch (error) {
-      toast.error("Gagal memuat soal baru. Silakan coba lagi.", { position: "top-right" });
+      toast.error("Failed to load new question. Please try again.", { position: "top-right" });
     } finally {
       setIsLoading(false);
     }
@@ -142,7 +144,7 @@ export default function SentenceCompletionPage() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-3xl font-bold text-gray-900 mb-4 text-center"
         >
-          Latihan Soal: Sentence Completion
+          Practice: Sentence Completion
         </motion.h1>
 
         <AnimatePresence mode="wait">
@@ -180,11 +182,11 @@ export default function SentenceCompletionPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               transition={{ duration: 0.4 }}
-              className="bg-white p-6 rounded-xl shadow-lg border border-gray-100"
+              className="bg-white p-6 rounded-xl shadow-lg border border-gray-200"
             >
               {/* Sentence Section */}
               <div className="mb-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Lengkapi Kalimat:</h2>
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">Complete the Sentence:</h2>
                 <p className="text-gray-700 text-lg">
                   {renderSentence(question.sentence, question.correctAnswer, isSubmitted)}
                 </p>
@@ -192,7 +194,7 @@ export default function SentenceCompletionPage() {
 
               {/* Options Section */}
               <div className="mb-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">Pilih Jawaban:</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Select an Answer:</h3>
                 <div className="space-y-3">
                   {question.options.map((option) => (
                     <motion.label
@@ -236,35 +238,7 @@ export default function SentenceCompletionPage() {
               </div>
 
               {/* Correction Section */}
-              {isSubmitted && correction && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  transition={{ duration: 0.3 }}
-                  className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200"
-                >
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Penjelasan Koreksi</h3>
-                  <p className="text-gray-700 mb-2"><strong>General:</strong> {correction.general}</p>
-                  <p className="text-gray-700 mb-2"><strong>How to Solve:</strong></p>
-                  <ol className="list-decimal list-inside text-gray-700 mb-2">
-                    {correction.howToSolve.map((step, idx) => (
-                      <li key={idx}>{step}</li>
-                    ))}
-                  </ol>
-                  <p className="text-gray-700 mb-2"><strong>Reason:</strong></p>
-                  <ul className="list-disc list-inside text-gray-700">
-                    <li><strong>Correct:</strong> {correction.reason.correct}</li>
-                    {question.options.map((option) => (
-                      option.label !== question.correctAnswer && (
-                        <li key={option.label}>
-                          <strong>{option.label} (Wrong):</strong>{' '}
-                          {correction.reason[`wrong${option.label}`] || 'Tidak ada alasan tambahan.'}
-                        </li>
-                      )
-                    ))}
-                  </ul>
-                </motion.div>
-              )}
+              <CorrectionFeedback isSubmitted={isSubmitted} correction={correction} question={question} />
 
               {/* Buttons Section */}
               <div className="flex justify-between mt-4">
@@ -277,7 +251,7 @@ export default function SentenceCompletionPage() {
                       : 'bg-blue-600 text-white hover:bg-blue-700'
                   }`}
                 >
-                  Koreksi
+                  Submit Answer
                 </button>
                 <button
                   onClick={handleNext}
@@ -288,19 +262,12 @@ export default function SentenceCompletionPage() {
                       : 'bg-gray-300 text-gray-600 cursor-not-allowed'
                   }`}
                 >
-                  Lanjut
+                  Next Question
                 </button>
               </div>
             </motion.div>
           ) : (
-            <motion.div
-              key="error"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center text-gray-600"
-            >
-              Gagal memuat soal. Silakan coba lagi.
-            </motion.div>
+            <ErrorMessagePractice />
           )}
         </AnimatePresence>
       </div>

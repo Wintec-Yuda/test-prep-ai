@@ -5,16 +5,16 @@ import Link from 'next/link';
 import { RiArrowRightLine, RiBookOpenLine, RiTimerLine, RiBarChart2Line, RiFileTextLine } from 'react-icons/ri';
 
 export default function DashboardCard({ title, description, href, isActive }) {
-  // Mapping ikon berdasarkan judul fitur
+  // Map icons based on feature title
   const getIcon = () => {
     switch (title) {
-      case 'Latihan Soal':
+      case 'Practice Questions':
         return <RiBookOpenLine className="w-6 h-6" />;
-      case 'Simulasi Tes':
+      case 'Test Simulation':
         return <RiTimerLine className="w-6 h-6" />;
-      case 'Analisis Performa':
+      case 'Performance Analytics':
         return <RiBarChart2Line className="w-6 h-6" />;
-      case 'Materi Pembelajaran':
+      case 'Learning Materials':
         return <RiFileTextLine className="w-6 h-6" />;
       default:
         return null;
@@ -53,7 +53,7 @@ export default function DashboardCard({ title, description, href, isActive }) {
       {/* Coming Soon Label */}
       {!isActive && (
         <span className="absolute top-5 right-5 bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-1.5 rounded-full transform -rotate-6 shadow-sm">
-          Segera Hadir
+          Coming Soon
         </span>
       )}
 
@@ -63,7 +63,7 @@ export default function DashboardCard({ title, description, href, isActive }) {
         <span className={`inline-flex items-center font-semibold transition-colors duration-200 ${
           isActive ? 'text-blue-600 group-hover:text-blue-800' : 'text-gray-400'
         }`}>
-          {isActive ? 'Mulai Sekarang' : 'Segera Hadir'} 
+          {isActive ? 'Start Now' : 'Coming Soon'} 
           <RiArrowRightLine className={`ml-2 ${isActive ? 'group-hover:translate-x-1 transition-transform duration-200' : ''}`} />
         </span>
       </div>

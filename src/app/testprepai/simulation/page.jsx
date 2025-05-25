@@ -4,32 +4,32 @@ import { motion } from 'framer-motion';
 import DashboardCard from '@/components/DashboardCard';
 import BackButton from '@/components/BackButton';
 
-export default function PracticePage() {
+export default function StructurePage() {
   const questionTypes = [
     {
-      title: "Simulasi Tes Listening Comprehension - Short Conversations | Long Conversations | Talks",
-      description: "Latih kemampuan mendengar dengan dialog singkat dan panjang.",
+      title: "Listening Comprehension Practice - Short Conversations | Long Conversations | Talks",
+      description: "Sharpen your listening skills with short and extended dialogues and academic talks.",
       href: "/testprepai/simulation/listening",
-      isActive: true,
+      isActive: false,
     },
     {
-      title: "Simulasi Tes Structure and Written Expression - Sentence Completion | Error Identification",
-      description: "Kuasai tata bahasa dengan melengkapi kalimat menggunakan pilihan terbaik dan menemukan kesalahan.",
+      title: "Structure and Written Expression Practice - Sentence Completion | Error Identification",
+      description: "Master grammar by completing sentences with the best choice and identifying errors.",
       href: "/testprepai/simulation/structure",
       isActive: false,
     },
     {
-      title: "Simulasi Tes Reading Comprehension - Main Idea | Detail | Vocabulary in Context | Inference | Reference",
-      description: "Latih kemampuan menemukan ide utama, detail, kata-kata khusus, inferensi, dan referensi dalam teks.",
+      title: "Reading Comprehension Practice - Main Idea | Detail | Vocabulary | Inference | Reference",
+      description: "Enhance your ability to identify main ideas, details, vocabulary, inferences, and references in texts.",
       href: "/testprepai/simulation/reading",
       isActive: false,
     },
     {
-      title: "Simulasi Tes TOEFL ITP",
-      description: "Tingkatkan kemampuan bahasa Inggrismu dengan simulasi TOEFL ITP dan raih prediksi skor secara menyeluruh.",
+      title: "Full TOEFL ITP Practice Test",
+      description: "Boost your English proficiency with a comprehensive TOEFL ITP simulation and receive a predicted score.",
       href: "/testprepai/simulation/test",
       isActive: false,
-    }
+    },
   ];
 
   return (
@@ -47,7 +47,7 @@ export default function PracticePage() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6 text-center"
         >
-          Persiapan TOEFL ITP Terbaik
+          Your Path to TOEFL ITP Success
         </motion.h1>
         <motion.p
           initial={{ y: 20, opacity: 0 }}
@@ -55,7 +55,7 @@ export default function PracticePage() {
           transition={{ delay: 0.3, duration: 0.5 }}
           className="text-lg text-gray-600 mb-12 text-center"
         >
-          Latih keterampilan Anda dengan simulasi tes TOEFL ITP yang dirancang untuk meningkatkan skor Anda dengan cepat dan mudah!
+          Build your skills with tailored TOEFL ITP practice tests designed to help you achieve your target score efficiently.
         </motion.p>
         <div className="flex flex-col gap-6">
           {questionTypes.map((type, index) => (

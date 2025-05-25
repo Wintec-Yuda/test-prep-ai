@@ -16,36 +16,36 @@ export default function Footer() {
           <div>
             <h4 className="text-lg font-semibold mb-4">Fitur</h4>
             <ul className="space-y-2 text-gray-400">
-              <li><Link href="/testprepai/practice" className="hover:text-blue-400">Latihan Soal</Link></li>
-              <li><Link href="/testprepai/simulation" className="hover:text-blue-400">Simulasi Tes</Link></li>
-              <li><Link href="/testprepai/analytics" className="hover:text-blue-400">Analisis Performa</Link></li>
-              <li><Link href="/testprepai/materials" className="hover:text-blue-400">Materi Belajar</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Latihan Soal</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Simulasi Tes</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Analisis Performa</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Materi Belajar</Link></li>
             </ul>
           </div>
           
           <div>
             <h4 className="text-lg font-semibold mb-4">Perusahaan</h4>
             <ul className="space-y-2 text-gray-400">
-              <li><Link href="/about" className="hover:text-blue-400">Tentang Kami</Link></li>
-              <li><Link href="/contact" className="hover:text-blue-400">Kontak</Link></li>
-              <li><Link href="/privacy" className="hover:text-blue-400">Kebijakan Privasi</Link></li>
-              <li><Link href="/terms" className="hover:text-blue-400">Syarat & Ketentuan</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Tentang Kami</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Kontak</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Kebijakan Privasi</Link></li>
+              <li><Link href="#" className="hover:text-blue-400">Syarat & Ketentuan</Link></li>
             </ul>
           </div>
           
           <div>
             <h4 className="text-lg font-semibold mb-4">Hubungi Kami</h4>
             <div className="flex space-x-4 mb-4">
-              <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-green-400">
+              <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-green-400">
                 <RiWhatsappLine size={24} />
               </a>
-              <a href="https://instagram.com/testprepai" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-pink-400">
+              <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-pink-400">
                 <RiInstagramLine size={24} />
               </a>
-              <a href="https://facebook.com/testprepai" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400">
+              <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400">
                 <RiFacebookLine size={24} />
               </a>
-              <a href="https://twitter.com/testprepai" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-300">
+              <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-300">
                 <RiTwitterXLine size={24} />
               </a>
             </div>

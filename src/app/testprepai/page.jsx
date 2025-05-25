@@ -15,7 +15,7 @@ export default function DashboardPage() {
       title: 'Simulasi Tes',
       description: 'Simulasi tes lengkap mirip TOEFL ITP dengan timer.',
       href: '/testprepai/simulation',
-      isActive: false,
+      isActive: true,
     },
     {
       title: 'Analisis Performa',

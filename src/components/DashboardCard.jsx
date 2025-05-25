@@ -9,13 +9,13 @@ export default function DashboardCard({ title, description, href, isActive }) {
   const getIcon = () => {
     switch (title) {
       case 'Latihan Soal':
-        return <RiBookOpenLine />;
+        return <RiBookOpenLine className="w-6 h-6" />;
       case 'Simulasi Tes':
-        return <RiTimerLine />;
+        return <RiTimerLine className="w-6 h-6" />;
       case 'Analisis Performa':
-        return <RiBarChart2Line />;
+        return <RiBarChart2Line className="w-6 h-6" />;
       case 'Materi Pembelajaran':
-        return <RiFileTextLine />;
+        return <RiFileTextLine className="w-6 h-6" />;
       default:
         return null;
     }
@@ -23,52 +23,61 @@ export default function DashboardCard({ title, description, href, isActive }) {
 
   const cardVariants = {
     hover: { 
-      scale: 1.05, 
-      boxShadow: '0 10px 20px rgba(26, 115, 232, 0.2)', 
-      rotate: '0.5deg',
-      transition: { duration: 0.4, ease: 'easeOut' },
+      scale: 1.03, 
+      boxShadow: '0 12px 24px rgba(26, 115, 232, 0.3)', 
+      y: -5,
+      transition: { duration: 0.3, ease: 'easeOut' },
     },
-    tap: { scale: 0.95 },
+    tap: { 
+      scale: 0.98,
+      transition: { duration: 0.2 },
+    },
   };
 
-  return (
+  // Content of the card
+  const cardContent = (
     <motion.div
       variants={cardVariants}
       whileHover={isActive ? "hover" : undefined}
       whileTap={isActive ? "tap" : undefined}
-      className={`relative bg-gradient-to-br from-white to-gray-50 p-6 rounded-xl shadow-md overflow-hidden border border-gray-100 ${
-        isActive ? 'hover:shadow-xl' : 'opacity-75 cursor-not-allowed'
+      className={`relative bg-gradient-to-br from-white to-blue-50 p-6 rounded-2xl shadow-lg overflow-hidden border border-blue-100 transition-all duration-300 ${
+        isActive ? 'hover:shadow-2xl cursor-pointer' : 'opacity-80 cursor-not-allowed'
       }`}
-      style={{ minHeight: '200px' }}
+      style={{ minHeight: '220px' }}
     >
       {/* Icon */}
-      <div className="absolute top-4 left-4 text-blue-600 bg-white/80 p-2 rounded-full shadow-md">
+      <div className="absolute top-5 left-5 text-blue-600 bg-white/90 p-3 rounded-full shadow-md transition-transform duration-300 group-hover:scale-110">
         {getIcon()}
       </div>
 
       {/* Coming Soon Label */}
       {!isActive && (
-        <span className="absolute top-4 right-4 bg-gradient-to-r from-yellow-400 to-yellow-600 text-white text-xs font-semibold px-3 py-1 rounded-l-full rounded-r-sm transform -rotate-12">
-          Coming Soon
+        <span className="absolute top-5 right-5 bg-gradient-to-r from-orange-400 to-orange-600 text-white text-xs font-semibold px-4 py-1.5 rounded-full transform -rotate-6 shadow-sm">
+          Segera Hadir
         </span>
       )}
 
-      <div className="mt-12">
+      <div className="mt-14">
         <h2 className="text-2xl font-bold text-gray-900 mb-3 tracking-tight">{title}</h2>
-        <p className="text-gray-600 text-sm leading-relaxed mb-5">{description}</p>
-        {isActive ? (
-          <Link
-            href={href}
-            className="inline-flex items-center text-blue-600 font-semibold hover:text-blue-700 transition-colors duration-200"
-          >
-            Mulai Sekarang <RiArrowRightLine className="ml-1 animate-pulse" />
-          </Link>
-        ) : (
-          <span className="text-gray-400 font-semibold flex items-center">
-            Segera Hadir <RiArrowRightLine className="ml-1" />
-          </span>
-        )}
+        <p className="text-gray-600 text-sm leading-relaxed mb-5 line-clamp-3">{description}</p>
+        <span className={`inline-flex items-center font-semibold transition-colors duration-200 ${
+          isActive ? 'text-blue-600 group-hover:text-blue-800' : 'text-gray-400'
+        }`}>
+          {isActive ? 'Mulai Sekarang' : 'Segera Hadir'} 
+          <RiArrowRightLine className={`ml-2 ${isActive ? 'group-hover:translate-x-1 transition-transform duration-200' : ''}`} />
+        </span>
       </div>
     </motion.div>
+  );
+
+  // Wrap with Link if active, otherwise render plain div
+  return isActive ? (
+    <Link href={href} className="group block">
+      {cardContent}
+    </Link>
+  ) : (
+    <div className="group">
+      {cardContent}
+    </div>
   );
 }

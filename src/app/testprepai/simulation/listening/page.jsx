@@ -778,10 +778,10 @@ export default function ConversationsPage() {
                     animate={{ opacity: 1 }}
                     className="text-center text-gray-600"
                   >
-                    <p>Gagal memuat soal. Silakan coba lagi.</p>
+                    <p>Maaf, terjadi kesalahan saat memuat soal. 🙏 Silakan coba muat ulang halaman dan coba lagi.</p>
 										<button
 											onClick={() => window.location.reload()}
-											className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+											className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
 										>
 											Muat Ulang
 										</button>

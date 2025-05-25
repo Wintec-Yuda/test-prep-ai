@@ -964,7 +964,7 @@ ${JSON.stringify(data, null, 2)}
 4. Berikan 2-4 rekomendasi belajar spesifik dan praktis berdasarkan kelemahan.
 
 5. Evaluasi:
-   - Waktu pengerjaan: bandingkan dengan standar 35 menit, beri insight.
+   - Waktu pengerjaan: bandingkan dengan standar 40 menit, beri insight.
    - Penggunaan audio: analisis playCounts untuk pola penggunaan audio.
 
 **Format Output (WAJIB SESUAI):**

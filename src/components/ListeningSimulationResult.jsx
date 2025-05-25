@@ -285,7 +285,7 @@ const ListeningSimulationResult = ({ resultData }) => {
           variants={itemVariants}
           className="text-center"
         >
-          <Link href="/testprepai/simulation">
+          <Link href="/testprepai">
             <motion.button
               className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-full shadow-md hover:bg-blue-700 transition-colors duration-200"
               whileHover={{ scale: 1.05 }}

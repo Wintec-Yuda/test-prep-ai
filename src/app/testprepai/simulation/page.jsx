@@ -10,19 +10,19 @@ export default function StructurePage() {
       title: "Listening Comprehension Practice - Short Conversations | Long Conversations | Talks",
       description: "Sharpen your listening skills with short and extended dialogues and academic talks.",
       href: "/testprepai/simulation/listening",
-      isActive: false,
+      isActive: true,
     },
     {
       title: "Structure and Written Expression Practice - Sentence Completion | Error Identification",
       description: "Master grammar by completing sentences with the best choice and identifying errors.",
       href: "/testprepai/simulation/structure",
-      isActive: false,
+      isActive: true,
     },
     {
       title: "Reading Comprehension Practice - Main Idea | Detail | Vocabulary | Inference | Reference",
       description: "Enhance your ability to identify main ideas, details, vocabulary, inferences, and references in texts.",
       href: "/testprepai/simulation/reading",
-      isActive: false,
+      isActive: true,
     },
     {
       title: "Full TOEFL ITP Practice Test",

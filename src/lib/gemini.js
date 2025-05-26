@@ -210,7 +210,6 @@ Requirements:
 - Use clear, formal English. Avoid repetition or answer bias.
 
 Output JSON format:
-
 {
   "monologue": [{ "text": "..." }, ...],
   "questions": [
@@ -497,7 +496,7 @@ ${count > 1 ?
           { "label": "C", "text": "string" },
           { "label": "D", "text": "string" }
         ],
-        "correctAnswer": "string" // A-D
+        "correctAnswer": "..." // A-D
       },
       {
         "type": "Detail",
@@ -508,7 +507,7 @@ ${count > 1 ?
           { "label": "C", "text": "string" },
           { "label": "D", "text": "string" }
         ],
-        "correctAnswer": "string" // A-D
+        "correctAnswer": "..." // A-D
       },
       {
         "type": "Vocabulary",
@@ -519,7 +518,7 @@ ${count > 1 ?
           { "label": "C", "text": "string" },
           { "label": "D", "text": "string" }
         ],
-        "correctAnswer": "string" // A-D
+        "correctAnswer": "..." // A-D
       },
       {
         "type": "Inference",
@@ -530,7 +529,7 @@ ${count > 1 ?
           { "label": "C", "text": "string" },
           { "label": "D", "text": "string" }
         ],
-        "correctAnswer": "string" // A-D
+        "correctAnswer": "..." // A-D
       },
       {
         "type": "Reference",
@@ -541,7 +540,7 @@ ${count > 1 ?
           { "label": "C", "text": "string" },
           { "label": "D", "text": "string" }
         ],
-        "correctAnswer": "string" // A-D
+        "correctAnswer": "..." // A-D
       }
     ]
   },
@@ -558,7 +557,7 @@ ${count > 1 ?
         { "label": "C", "text": "string" },
         { "label": "D", "text": "string" }
       ],
-      "correctAnswer": "string" // A-D
+      "correctAnswer": "..." // A-D
     },
     {
       "type": "Detail",
@@ -569,7 +568,7 @@ ${count > 1 ?
         { "label": "C", "text": "string" },
         { "label": "D", "text": "string" }
       ],
-      "correctAnswer": "string" // A-D
+      "correctAnswer": "..." // A-D
     },
     {
       "type": "Vocabulary",
@@ -580,7 +579,7 @@ ${count > 1 ?
         { "label": "C", "text": "string" },
         { "label": "D", "text": "string" }
       ],
-      "correctAnswer": "string" // A-D
+      "correctAnswer": "..." // A-D
     },
     {
       "type": "Inference",
@@ -591,7 +590,7 @@ ${count > 1 ?
         { "label": "C", "text": "string" },
         { "label": "D", "text": "string" }
       ],
-      "correctAnswer": "string" // A-D
+      "correctAnswer": "..." // A-D
     },
     {
       "type": "Reference",
@@ -602,7 +601,7 @@ ${count > 1 ?
         { "label": "C", "text": "string" },
         { "label": "D", "text": "string" }
       ],
-      "correctAnswer": "string" // A-D
+      "correctAnswer": "..." // A-D
     }
   ]
 }`
@@ -1127,7 +1126,6 @@ ${JSON.stringify(data, null, 2)}
   "summary": {
     "rawScore": { "correct": number, "total": 40, "percentage": number },
     "toeflScaledScore": number,
-    "scoreRangeDescription": string,
     "interpretation": string
   },
   "performanceByType": {
@@ -1155,6 +1153,99 @@ ${JSON.stringify(data, null, 2)}
     "timeTaken": string,
     "answerPattern": string,
     "guessingBehavior": string
+  }
+}
+`;
+};
+
+// Generates a prompt for analyzing TOEFL ITP Reading Comprehension simulation results
+export const generatePromptReadingSimulationResult = (data, timeTaken) => {
+  return `
+You are a TOEFL ITP Reading Comprehension tutor. Analyze the provided student answer data and time usage to generate a JSON output with detailed performance insights, following the specified format exactly.
+
+**Input Data:**
+${JSON.stringify(data, null, 2)}
+
+**Time Taken:** "${timeTaken}" (compare this to the standard TOEFL ITP Reading time: 55 minutes)
+
+---
+
+**Instructions:**
+
+1. **Calculate Overall Performance:**
+   - Count the total number of correct answers out of 50.
+   - Calculate the accuracy percentage: (correct ÷ 50 × 100), rounded to two decimals.
+   - Convert raw score to TOEFL ITP Reading scaled score (range: 31–67) using standard conversion tables.
+   - Provide a brief interpretation of the performance (e.g., "Strong performance, ready for academic texts").
+   - Assign a skill level summary (e.g., Beginner, Intermediate, Advanced).
+
+2. **Analyze by Question Type:**
+   For each of the following types:
+   - **Main Idea**
+   - **Detail**
+   - **Vocabulary in Context**
+   - **Inference**
+   - **Reference**
+   
+   Do the following:
+   - Count correct answers and total questions.
+   - Calculate percentage (correct ÷ total × 100, rounded to two decimals).
+   - Write a 1–2 sentence comment evaluating performance on that type.
+
+3. **Evaluate Passage-Type Performance:**
+   Based on performance across passages, evaluate and classify reading performance for:
+   - **Science**
+   - **History**
+   - **Social Science**
+   
+   Use one of these labels per type: **"Strong"**, **"Moderate"**, or **"Weak"**, and base it on answer accuracy and patterns.
+
+4. **Identify Strengths and Weaknesses:**
+   - **Strengths**: List question types or text topics with ≥80% accuracy.
+   - **Weaknesses**: List question types or topics with ≤60% accuracy.
+   - **Understood Topics**: Highlight reading skills or strategies the student performs well in (e.g., "Recognizing main ideas").
+   - **Needs Improvement**: Mention reading strategies or skill gaps that need improvement (e.g., "Drawing correct inferences").
+
+5. **Give Study Recommendations:**
+   - Write 2–4 actionable, personalized learning suggestions based on the weaknesses found (e.g., "Practice identifying implicit ideas by reading short science articles").
+   - Ensure recommendations are specific to TOEFL ITP Reading comprehension.
+
+6. **Analyze Behavioral Insights:**
+   Use the \`timeTaken\` data and answer pattern to evaluate:
+   - **Time Taken**: Compare to 55 minutes; describe pacing (e.g., too fast, ideal, too slow).
+   - **Strategy**: Infer whether student likely read questions first or passages first based on answer trends.
+   - **Answer Pattern**: Describe consistency or fatigue (e.g., errors spike in last 10 questions or performance drops on long passages).
+
+---
+
+**Output Format (strictly follow):**
+{
+  "summary": {
+    "rawScore": { "correct": number, "total": 50, "percentage": number },
+    "toeflScaledScore": number,
+    "interpretation": string
+  },
+  "performanceByQuestionType": {
+    "mainIdea": { "correct": number, "total": number, "percentage": number, "comment": string },
+    "detail": { "correct": number, "total": number, "percentage": number, "comment": string },
+    "vocabulary": { "correct": number, "total": number, "percentage": number, "comment": string },
+    "inference": { "correct": number, "total": number, "percentage": number, "comment": string },
+    "reference": { "correct": number, "total": number, "percentage": number, "comment": string }
+  },
+  "textTypePerformance": {
+    "science": { "performance": string },
+    "history": { "performance": string },
+    "social": { "performance": string }
+  },
+  "strengths": [string],
+  "weaknesses": [string],
+  "recommendations": [string],
+  "understoodTopics": [string],
+  "needsImprovement": [string],
+  "behaviorInsights": {
+    "timeTaken": string,
+    "strategy": string,
+    "answerPattern": string
   }
 }
 `;

@@ -71,29 +71,35 @@ const StructureWrittenSimulationResult = ({ resultData }) => {
         {/* Summary Card */}
         <motion.div
           variants={itemVariants}
-          className="bg-white rounded-2xl shadow-xl p-8 mb-8 border border-gray-100"
+          className="bg-white rounded-xl shadow-sm p-6 mb-6"
         >
-          <h2 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-            <RiBarChart2Fill className="text-blue-500" /> Summary
+          <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <RiBarChart2Fill className="text-gray-400 text-lg" /> Summary
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <p className="text-sm text-gray-500 uppercase">Raw Score</p>
-              <p className="text-3xl font-bold text-gray-900">
-                {summary.rawScore.correct}/{summary.rawScore.total}
-              </p>
-              <p className="text-lg text-gray-600">
-                {summary.rawScore.percentage.toFixed(2)}%
-              </p>
+          <div className="flex flex-col items-center">
+            <div className="flex flex-col md:flex-row justify-center gap-4 w-full">
+              <div className="text-center">
+                <p className="text-xs text-gray-500 uppercase tracking-wide">Raw Score</p>
+                <p className="text-2xl font-semibold text-gray-900">
+                  {summary?.rawScore?.correct ?? 0}/{summary?.rawScore?.total ?? 50}
+                </p>
+                <p className="text-base text-gray-500">
+                  {(summary?.rawScore?.percentage ?? 0).toFixed(2)}%
+                </p>
+              </div>
+              <div className="text-center">
+                <p className="text-xs text-gray-500 uppercase tracking-wide">TOEFL Scaled Score</p>
+                <p className="text-2xl font-semibold text-blue-500">
+                  {summary?.toeflScaledScore ?? "N/A"}
+                </p>
+                <p className="text-xs text-gray-500">(Scale: 31-68)</p>
+              </div>
             </div>
-            <div className="text-center">
-              <p className="text-sm text-gray-500 uppercase">TOEFL Scaled Score</p>
-              <p className="text-3xl font-bold text-blue-600">{summary.toeflScaledScore}</p>
-              <p className="text-sm text-gray-600">{summary.scoreRangeDescription}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-sm text-gray-500 uppercase">Interpretation</p>
-              <p className="text-lg text-gray-700">{summary.interpretation}</p>
+            <div className="mt-4 text-center w-full">
+              <p className="text-xs text-gray-500 uppercase tracking-wide">Interpretation</p>
+              <p className="text-base font-normal text-gray-600">
+                {summary?.interpretation ?? "No interpretation provided"}
+              </p>
             </div>
           </div>
         </motion.div>

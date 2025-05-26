@@ -18,15 +18,15 @@ export default function DashboardPage() {
       isActive: true,
     },
     {
-      title: 'Performance Analytics',
-      description: 'Identify your weaknesses and improve your score.',
-      href: '/testprepai/analytics',
-      isActive: false,
-    },
-    {
       title: 'Learning Materials',
       description: 'Personalized study resources tailored to your needs.',
       href: '/testprepai/materials',
+      isActive: false,
+    },
+    {
+      title: 'Performance Analytics',
+      description: 'Identify your weaknesses and improve your score.',
+      href: '/testprepai/analytics',
       isActive: false,
     },
   ];

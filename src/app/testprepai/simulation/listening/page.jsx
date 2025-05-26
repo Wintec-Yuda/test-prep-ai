@@ -115,14 +115,83 @@ export default function ListeningPage() {
           allNewQuestionsTalks = [...allNewQuestionsTalks, parsedResult];
         }
 
-        // Validate question counts
-        const isShortValid = allNewQuestionsShort.length === 30;
-        const isLongValid =
-          allNewQuestionsLong.length === 2 &&
-          allNewQuestionsLong.every((q) => q.questions?.length === 4);
-        const isTalksValid =
-          allNewQuestionsTalks.length === 3 &&
-          allNewQuestionsTalks.every((q) => q.questions?.length === 4);
+        // Validate Short Conversations (30 questions)
+        const isShortValid = 
+          Array.isArray(allNewQuestionsShort) && // Ensure array
+          allNewQuestionsShort.length === 30 && // Exactly 30 Short Conversations
+          allNewQuestionsShort.every(item => 
+            item.dialog && // Dialog exists
+            Array.isArray(item.dialog) && // Dialog is an array
+            item.dialog.length === 2 && // Exactly 2 exchanges (Man/Woman)
+            item.dialog.every(d => 
+              d.speaker && ['Man', 'Woman'].includes(d.speaker) && // Valid speaker
+              typeof d.text === 'string' && d.text.trim() !== '' // Valid text
+            ) &&
+            typeof item.question === 'string' && item.question.trim() !== '' && // Valid question text
+            item.options && // Options exist
+            Array.isArray(item.options) && // Options is an array
+            item.options.length === 4 && // Exactly 4 options
+            item.options.every(opt => 
+              opt.label && ['A', 'B', 'C', 'D'].includes(opt.label) && // Valid label
+              typeof opt.text === 'string' && opt.text.trim() !== '' // Valid option text
+            ) &&
+            item.correctAnswer && ['A', 'B', 'C', 'D'].includes(item.correctAnswer) // Valid correct answer
+          );
+
+        // Validate Long Conversations (2 conversations, 4 questions each)
+        const isLongValid = 
+          Array.isArray(allNewQuestionsLong) && // Ensure array
+          allNewQuestionsLong.length === 2 && // Exactly 2 Long Conversations
+          allNewQuestionsLong.every(item => 
+            item.dialog && // Dialog exists
+            Array.isArray(item.dialog) && // Dialog is an array
+            item.dialog.length >= 4 && // At least 4 exchanges for Long Conversations
+            item.dialog.every(d => 
+              d.speaker && ['Man', 'Woman'].includes(d.speaker) && // Valid speaker
+              typeof d.text === 'string' && d.text.trim() !== '' // Valid text
+            ) &&
+            item.questions && // Questions exist
+            Array.isArray(item.questions) && // Questions is an array
+            item.questions.length === 4 && // Exactly 4 questions
+            item.questions.every(q => 
+              typeof q.question === 'string' && q.question.trim() !== '' && // Valid question text
+              q.options && // Options exist
+              Array.isArray(q.options) && // Options is an array
+              q.options.length === 4 && // Exactly 4 options
+              q.options.every(opt => 
+                opt.label && ['A', 'B', 'C', 'D'].includes(opt.label) && // Valid label
+                typeof opt.text === 'string' && opt.text.trim() !== '' // Valid option text
+              ) &&
+              q.correctAnswer && ['A', 'B', 'C', 'D'].includes(q.correctAnswer) // Valid correct answer
+            )
+          );
+
+        // Validate Talks (3 talks, 4 questions each)
+        const isTalksValid = 
+          Array.isArray(allNewQuestionsTalks) && // Ensure array
+          allNewQuestionsTalks.length === 3 && // Exactly 3 Talks
+          allNewQuestionsTalks.every(item => 
+            item.monologue && // Monologue exists
+            Array.isArray(item.monologue) && // Monologue is an array
+            item.monologue.length >= 1 && // At least 1 monologue segment
+            item.monologue.every(m => 
+              typeof m.text === 'string' && m.text.trim() !== '' // Valid text
+            ) &&
+            item.questions && // Questions exist
+            Array.isArray(item.questions) && // Questions is an array
+            item.questions.length === 4 && // Exactly 4 questions
+            item.questions.every(q => 
+              typeof q.question === 'string' && q.question.trim() !== '' && // Valid question text
+              q.options && // Options exist
+              Array.isArray(q.options) && // Options is an array
+              q.options.length === 4 && // Exactly 4 options
+              q.options.every(opt => 
+                opt.label && ['A', 'B', 'C', 'D'].includes(opt.label) && // Valid label
+                typeof opt.text === 'string' && opt.text.trim() !== '' // Valid option text
+              ) &&
+              q.correctAnswer && ['A', 'B', 'C', 'D'].includes(q.correctAnswer) // Valid correct answer
+            )
+          );
 
         if (!isShortValid || !isLongValid || !isTalksValid) {
           throw new Error("The number of questions does not meet expectations.");
